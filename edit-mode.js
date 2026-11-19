@@ -59,12 +59,46 @@
     if (o) delete o[parts[parts.length - 1]];
   }
 
+  // ---- автозапуск фонового видео ----
+  // Браузер вправе отказать даже беззвучному видео: на iPhone так делает режим
+  // энергосбережения, в настройках Safari автовоспроизведение можно запретить
+  // для сайта, да и Chrome на Android порой тянет с решением. Отказ выглядит
+  // некрасиво — первый экран замирает картинкой, а поверх ложится системная
+  // кнопка плей. Поэтому после отказа ждём первого касания страницы: человек
+  // ничего не нажимает специально, видео само оживает от скролла или тапа.
+  const WAKE_EVENTS = ["touchstart", "pointerdown", "click", "scroll", "keydown"];
+  function tryPlay(video) {
+    if (!video || video._adeptWired === video.currentSrc) return;
+    const go = () => {
+      const p = video.play();
+      return p && p.catch ? p.catch(() => {}) : Promise.resolve();
+    };
+    go().then(() => {
+      if (!video.paused) return;
+      video._adeptWired = video.currentSrc;
+      const wake = () => {
+        WAKE_EVENTS.forEach(ev => window.removeEventListener(ev, wake));
+        go();
+      };
+      WAKE_EVENTS.forEach(ev =>
+        window.addEventListener(ev, wake, { passive: true }));
+    });
+  }
+
   // ---- API ----
   async function fetchContent() {
     try {
       const r = await fetch("/api/content", { cache: "no-store" });
-      content = (await r.json()) || {};
-    } catch (e) { console.warn("fetch content:", e); content = {}; }
+      const fresh = await r.json();
+      // Пустой ответ не считаем ответом: он беднее того, что уже вложил сервер.
+      if (fresh && typeof fresh === "object" && Object.keys(fresh).length) content = fresh;
+    } catch (e) {
+      // Сеть отвалилась — оставляем контент, вложенный сервером в страницу.
+      // Раньше здесь стояло content = {}, и перерисовка сносила видео первого
+      // экрана: на телефоне запрос срывается легко, и вместо шоурила
+      // оставалась неподвижная картинка с кнопкой плей поверх.
+      console.warn("fetch content:", e);
+    }
     applyOverrides();
     // Let dynamic pages (case.html) re-render with the new content
     window.dispatchEvent(new Event("adept-content-loaded"));
@@ -327,22 +361,30 @@
       const v = getPath(content, el.dataset.editHref);
       if (typeof v === "string" && v) el.setAttribute("href", v);
     });
+    // Без контента перерисовывать нечем, а снести готовую серверную разметку
+    // ничего не стоит — поэтому молча оставляем слот как есть.
+    if (!content || !Object.keys(content).length) return;
     document.querySelectorAll("[data-edit-img]").forEach(el => {
       const prefix = el.dataset.editImg;
       const imgUrl = getPath(content, prefix + ".img");
       const vimeo = getPath(content, prefix + ".vimeo");
       const videoMode = el.dataset.videoMode; // "background" | "player" | undefined
-      // Poster priority for the .pic background: user-uploaded img >
-      // cached vimeo thumbnail. The poster sits behind the iframe and
+      // Our own file, if there is one. `bgVideo` is a separate lighter cut for
+      // the autoplaying background; `video` is the full-quality reel.
+      const localVideo = getPath(content, prefix + ".bgVideo") ||
+        getPath(content, prefix + ".video") || "";
+      // Poster priority for the .pic background: user-uploaded img > modal
+      // poster > cached vimeo thumbnail. The poster sits behind the video and
       // shows as a static first-frame placeholder while the player loads.
-      const poster = imgUrl || (vimeo && vimeo.thumb) || "";
+      const poster = imgUrl || getPath(content, prefix + ".videoPoster") ||
+        (vimeo && vimeo.thumb) || "";
 
       if (el.dataset.origBg === undefined) {
         el.dataset.origBg = el.style.backgroundImage || "";
         el.dataset.origFilter = el.style.filter || "";
       }
 
-      const old = el.querySelector(":scope > iframe.adept-video");
+      const old = el.querySelector(":scope > .adept-video");
       const setPoster = () => {
         if (poster) {
           el.style.backgroundImage = `url('${poster}')`;
@@ -354,6 +396,41 @@
           el.style.filter = el.dataset.origFilter || "";
         }
       };
+
+      // Own file wins over Vimeo: starts sooner and pulls no third-party
+      // scripts. Background mode has to be muted — browsers block autoplay
+      // with sound, and an unmuted first screen would be wrong anyway.
+      if (videoMode && localVideo) {
+        const isBg = videoMode === "background";
+        if (!old || old.tagName !== "VIDEO" || old.getAttribute("src") !== localVideo) {
+          if (old) old.remove();
+          const vid = document.createElement("video");
+          vid.className = "adept-video";
+          // Атрибуты, а не только свойства, и до присвоения src: Safari на iOS
+          // решает, можно ли автозапуск, по атрибутам muted и playsinline в
+          // момент начала загрузки. Со свойствами, выставленными позже,
+          // он отказывает и рисует поверх свою кнопку плей.
+          if (isBg) {
+            vid.setAttribute("muted", "");
+            vid.setAttribute("autoplay", "");
+            vid.setAttribute("loop", "");
+          }
+          vid.setAttribute("playsinline", "");
+          vid.muted = isBg;
+          vid.playsInline = true;
+          vid.controls = !isBg;
+          if (poster) vid.poster = poster;
+          vid.src = localVideo;
+          el.appendChild(vid);
+          if (isBg) tryPlay(vid);
+        } else if (isBg) {
+          // Разметку сервера оставили как есть — но убедимся, что она играет:
+          // автозапуск мог быть отклонён ещё до того, как сюда дошли.
+          tryPlay(old);
+        }
+        setPoster();
+        return;
+      }
 
       // If video mode + vimeo set → render iframe over the slot, with
       // the cached thumbnail underneath as a no-flash first-frame poster.

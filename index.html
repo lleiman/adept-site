@@ -262,6 +262,10 @@
       border-left: 3px solid var(--lime);
       top: 44px; left: 44px;
     }
+    /* Обёртка первого экрана. Нужна только затем, чтобы кнопка считала
+       свои absolute-координаты от той же рамки, что и сам экран, но при
+       этом не обрезалась его overflow:hidden и могла выйти в поток. */
+    .hero-wrap { position: relative; }
     /* «Смотреть Шоурил 2026» — floating CTA bottom-right of hero */
     .showreel-cta {
       position: absolute;
@@ -300,8 +304,21 @@
       display: block;
     }
     @media (max-width: 720px) {
-      .showreel-cta { bottom: 20px; right: 20px; padding: 11px 18px 11px 11px; font-size: 13px; gap: 10px; }
-      .showreel-cta .showreel-year { display: none; }
+      /* В углу экрана кнопке тесно: при 16:9 он тут ~190 px высотой, и она
+         перекрывала подзаголовок. Ставим её под экран во всю ширину — заодно
+         получается крупная цель для пальца и возвращается год, который
+         в тесной пилюле приходилось прятать. */
+      .showreel-cta {
+        position: static;
+        width: 100%;
+        margin-top: 10px;
+        justify-content: center;
+        padding: 15px 20px;
+        font-size: 14px;
+        gap: 10px;
+        box-shadow: 0 12px 26px -14px rgba(207, 228, 48, .6), 0 0 0 1px rgba(11, 11, 8, .12);
+      }
+      .showreel-cta:hover { transform: none; }
       /* play badge stays full-size on mobile per user request */
     }
     /* Showreel lightbox modal */
@@ -334,7 +351,9 @@
       overflow: hidden;
       box-shadow: 0 40px 80px -20px rgba(0, 0, 0, .6);
     }
-    .showreel-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .showreel-video iframe,
+    .showreel-video video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .showreel-video video { object-fit: contain; background: #000; }
     .showreel-close {
       position: absolute;
       top: -48px;
@@ -643,6 +662,12 @@
     </nav>
     </header>
 
+    <!-- Кнопка лежит рядом с первым экраном, а не внутри: на телефоне он
+         всего ~190 px высотой (16:9 от ширины), и кнопка в его углу садилась
+         прямо на подзаголовок. Снаружи она может уйти под экран в обычный
+         поток, а на широких — остаться в углу: обёртка задаёт ту же систему
+         координат, что и сам экран. -->
+    <div class="hero-wrap">
     <section class="hero" id="showreel">
       <div class="pic" data-edit-img="hero" data-video-mode="background"></div>
       <div class="scrim"></div>
@@ -656,13 +681,14 @@
         <button data-img-action="vimeo" data-img-target="hero">Vimeo</button>
         <button data-img-action="reset" data-img-target="hero" class="ghost">Сбросить</button>
       </div>
+    </section>
       <button class="showreel-cta" type="button" id="open-showreel">
         <span class="play" aria-hidden="true">
           <svg viewBox="0 0 10 12" fill="currentColor"><path d="M1 1l8 5-8 5z"/></svg>
         </span>
         <span class="showreel-label"><span data-edit="hero.cta">Смотреть Шоурил</span><span class="showreel-year" data-edit="hero.cta_year"> 2026</span></span>
       </button>
-    </section>
+    </div>
 
     <section class="tagline">
       <div class="lead" data-edit="tagline.lead">Студия визуального AI-продакшна.</div>
@@ -752,6 +778,9 @@
     <div class="showreel-frame">
       <button class="showreel-close" type="button" data-showreel-close aria-label="Закрыть">×</button>
       <div class="showreel-video">
+        <!-- Свой файл главнее Vimeo: hero.video в content.json. Vimeo
+             оставлен запасным путём, чтобы старые кейсы не сломались. -->
+        <video id="showreel-player" playsinline controls preload="none" hidden></video>
         <iframe src="" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
       </div>
     </div>
@@ -843,6 +872,7 @@ const CASES = {
   avatars:    { eyebrow: "ПРОДАКШН · AVATARS",         title: "Avatars",                        brand: "Avatars",       hueShift: 320, img: "" },
   miratorg:   { eyebrow: "AI-VIDEO · МИРАТОРГ",        title: "Мираторг — тендер-ролик",        brand: "Мираторг",      hueShift: 90,  img: "" },
   vtb:        { eyebrow: "TENDER · ВТБ",               title: "ВТБ — тендерный ролик",          brand: "ВТБ",           hueShift: 220, img: "" },
+  tbankkhl:   { eyebrow: "AI + VFX · Т-БАНК × КХЛ",         title: "Т-Банк × КХЛ — спот",            brand: "Т-Банк",        hueShift: 0,   img: "/uploads/tbank-khl-poster.jpg" },
 };
 
 // Static asymmetric grid: 12-col template, each entry is [id, "sp-N h-X"].
@@ -855,7 +885,7 @@ const CASES = {
 const DEFAULT_ORDER = [
   "dragon", "vk", "sberzvuk", "tutu", "garret", "diksi", "rosatom",
   "bankusa", "gigachat", "sberkosmos", "spa", "kurs", "music",
-  "asmr", "fashion", "avatars", "miratorg", "vtb"
+  "asmr", "fashion", "avatars", "miratorg", "vtb", "tbankkhl"
 ];
 const SIZE_PATTERN = [
   "sp-7 h-l",  // 0 — row 1 wide
@@ -985,21 +1015,53 @@ window.addEventListener("adept-content-loaded", renderCases);
   const openBtn = document.getElementById("open-showreel");
   if (!modal || !openBtn) return;
   const iframe = modal.querySelector("iframe");
+  const player = modal.querySelector("#showreel-player");
+  // Фоновая петля первого экрана. Пока открыт шоурил, её держим на паузе:
+  // иначе два файла тянут канал одновременно ровно тогда, когда полному
+  // качеству он нужен весь.
+  const heroBg = () => document.querySelector(".hero .pic video.adept-video");
+  function pauseHeroBg(on) {
+    const v = heroBg();
+    if (!v) return;
+    if (on) { try { v.pause(); } catch (e) {} }
+    else { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+  }
   function open() {
-    const vimeo = window.AdeptEdit && window.AdeptEdit.content && window.AdeptEdit.content().hero && window.AdeptEdit.content().hero.vimeo;
+    const hero = (window.AdeptEdit && window.AdeptEdit.content && window.AdeptEdit.content().hero) || {};
+    // Свой файл главнее: стартует быстрее и не тащит чужие скрипты.
+    if (hero.video) {
+      iframe.hidden = true;
+      iframe.src = "";
+      player.hidden = false;
+      if (hero.videoPoster) player.poster = hero.videoPoster;
+      if (player.getAttribute("src") !== hero.video) player.src = hero.video;
+      modal.hidden = false;
+      document.body.classList.add("showreel-open");
+      pauseHeroBg(true);
+      const pr = player.play();
+      if (pr && pr.catch) pr.catch(() => {});
+      return;
+    }
+    const vimeo = hero.vimeo;
     if (!vimeo || !vimeo.id) {
       alert("Шоурил ещё не залит. Cmd+B → Vimeo на hero блоке.");
       return;
     }
+    player.hidden = true;
+    iframe.hidden = false;
     const hash = vimeo.hash ? `h=${encodeURIComponent(vimeo.hash)}&` : "";
     iframe.src = `https://player.vimeo.com/video/${vimeo.id}?${hash}autoplay=1&title=0&byline=0&portrait=0&dnt=1`;
     modal.hidden = false;
     document.body.classList.add("showreel-open");
+    pauseHeroBg(true);
   }
   function close() {
     iframe.src = "";
+    // src у плеера не сбрасываем: иначе файл качается заново при каждом открытии
+    try { player.pause(); player.currentTime = 0; } catch (e) {}
     modal.hidden = true;
     document.body.classList.remove("showreel-open");
+    pauseHeroBg(false);
   }
   openBtn.addEventListener("click", open);
   modal.addEventListener("click", (e) => {

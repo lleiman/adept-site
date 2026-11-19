@@ -31,6 +31,30 @@ const UPLOADS_DIR = path.join(DATA_DIR, "uploads");
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 
+// Seed a fresh volume from the files shipped with the deploy. Without this a
+// newly mounted Volume starts empty, readContent() falls back to {} and the
+// site renders with no content at all. Only fills in what is missing, so live
+// edits on an already-seeded volume are never overwritten.
+function seedDataDir() {
+  if (DATA_DIR === ROOT) return;
+  if (!fs.existsSync(CONTENT_FILE) && fs.existsSync(path.join(ROOT, "content.json"))) {
+    fs.copyFileSync(path.join(ROOT, "content.json"), CONTENT_FILE);
+    console.log("ADEPT seed: content.json → volume");
+  }
+  const shipped = path.join(ROOT, "uploads");
+  if (!fs.existsSync(shipped)) return;
+  let copied = 0;
+  for (const name of fs.readdirSync(shipped)) {
+    if (name.startsWith(".")) continue;
+    const to = path.join(UPLOADS_DIR, name);
+    if (fs.existsSync(to)) continue;
+    fs.copyFileSync(path.join(shipped, name), to);
+    copied++;
+  }
+  if (copied) console.log(`ADEPT seed: ${copied} uploads → volume`);
+}
+seedDataDir();
+
 console.log(`ADEPT data dir: ${DATA_DIR}`);
 
 app.use(express.json({ limit: "15mb" }));
@@ -123,18 +147,30 @@ function serveHtml(filename) {
       const content = readContent();
       // Hero video injection on index.html only
       if (filename === "index.html") {
-        const heroVimeo = content && content.hero && content.hero.vimeo;
-        const src = vimeoBackgroundSrc(heroVimeo);
-        if (src) {
-          // Use the cached Vimeo thumbnail as a static poster so the
-          // first paint shows the first frame instead of black while
-          // the iframe boots up.
-          const poster = heroVimeo && heroVimeo.thumb
-            ? `style="background-image:url('${heroVimeo.thumb}');background-size:cover;background-position:center"`
-            : `style="background:none"`;
+        const hero = (content && content.hero) || {};
+        const heroVimeo = hero.vimeo;
+        // Still frame under the video: author's own picture first, then the
+        // modal poster, then the cached Vimeo thumbnail. It shows on first
+        // paint instead of black while the video buffers.
+        const still = hero.img || hero.videoPoster || (heroVimeo && heroVimeo.thumb);
+        const poster = still
+          ? `style="background-image:url('${still}');background-size:cover;background-position:center"`
+          : `style="background:none"`;
+        // Our own file wins over Vimeo. `bgVideo` is a separate, lighter cut:
+        // the background autoplays for every visitor, so the full-quality reel
+        // (hero.video, opened by a click) must not be what loads here.
+        const bg = hero.bgVideo || hero.video;
+        let embed = "";
+        if (bg) {
+          embed = `<video class="adept-video" src="${bg}" autoplay muted loop playsinline preload="auto"${still ? ` poster="${still}"` : ""}></video>`;
+        } else {
+          const src = vimeoBackgroundSrc(heroVimeo);
+          if (src) embed = `<iframe class="adept-video" src="${src}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+        }
+        if (embed) {
           html = html.replace(
             /<div class="pic" data-edit-img="hero" data-video-mode="background"[^>]*><\/div>/,
-            `<div class="pic" data-edit-img="hero" data-video-mode="background" ${poster}><iframe class="adept-video" src="${src}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>`
+            `<div class="pic" data-edit-img="hero" data-video-mode="background" ${poster}>${embed}</div>`
           );
         }
       }

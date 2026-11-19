@@ -711,6 +711,56 @@
     @media (max-width: 1100px) {
       .side-nav { display: none; }
     }
+    /* ---------- до / после (шторка) ---------- */
+    .cd-ba { margin: 72px 0 56px; }
+    .ba {
+      position: relative; width: 100%; overflow: hidden; background: #000;
+      border-radius: var(--card-radius); touch-action: pan-y; user-select: none;
+      -webkit-user-select: none; cursor: ew-resize; --x: 50%; aspect-ratio: 16 / 9;
+    }
+    .ba:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+    .ba video { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .ba .before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--x)) 0 0); }
+    .ba .line {
+      position: absolute; top: 0; bottom: 0; left: var(--x); width: 2px;
+      background: #fff; transform: translateX(-1px); pointer-events: none;
+      box-shadow: 0 0 0 1px rgba(0,0,0,.25);
+    }
+    .ba .grip {
+      position: absolute; top: 50%; left: var(--x); width: 46px; height: 46px;
+      margin: -23px 0 0 -23px; border-radius: 50%; background: var(--lime);
+      box-shadow: 0 2px 12px rgba(0,0,0,.35); display: flex; align-items: center;
+      justify-content: center; gap: 4px; pointer-events: none;
+    }
+    .ba .grip::before, .ba .grip::after { content: ""; border: 5px solid transparent; }
+    .ba .grip::before { border-right-color: var(--ink); }
+    .ba .grip::after { border-left-color: var(--ink); }
+    .ba .tag {
+      position: absolute; top: 16px; padding: 6px 10px; border-radius: 999px;
+      background: rgba(11,11,8,.62); color: #fff; pointer-events: none;
+      font: 500 10px/1 "JetBrains Mono", ui-monospace, monospace;
+      letter-spacing: .14em; text-transform: uppercase;
+    }
+    .ba .tag.l { left: 16px; }
+    .ba .tag.r { right: 16px; }
+    .ba-shots { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+    .ba-shot {
+      font: 500 11px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--ink); background: transparent;
+      border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px; cursor: pointer;
+      transition: background .15s, border-color .15s;
+    }
+    .ba-shot .t { color: var(--muted); margin-right: 8px; }
+    .ba-shot:hover { border-color: var(--ink); }
+    .ba-shot.on { background: var(--lime); border-color: var(--lime); }
+    .ba-shot.on .t { color: var(--ink); }
+    .ba-cap { color: var(--muted); font-size: 14px; margin: 14px 0 0; max-width: 62ch; }
+    @media (max-width: 720px) {
+      .cd-ba { margin: 48px 0 40px; }
+      .ba .tag { top: 10px; font-size: 9px; padding: 5px 8px; }
+      .ba .tag.l { left: 10px; } .ba .tag.r { right: 10px; }
+      .ba .grip { width: 38px; height: 38px; margin: -19px 0 0 -19px; }
+    }
   </style>
   <link rel="stylesheet" href="/cards.css" />
   <link rel="stylesheet" href="/edit-mode.css" />
@@ -891,13 +941,47 @@ const CASES = {
   avatars:    { eyebrow: "ПРОДАКШН · AVATARS",         title: "Avatars",                        hueShift: 320, img: "" },
   miratorg:   { eyebrow: "AI-VIDEO · МИРАТОРГ",        title: "Мираторг — тендер-ролик",        hueShift: 90,  img: "" },
   vtb:        { eyebrow: "TENDER · ВТБ",               title: "ВТБ — тендерный ролик",          hueShift: 220, img: "" },
+  tbankkhl:   { eyebrow: "AI + VFX · Т-БАНК × КХЛ",         title: "Т-Банк × КХЛ — спот",            hueShift: 0,   img: "/uploads/tbank-khl-poster.jpg" },
 };
 
 // Order for "next cases" pool
-const ORDER = ["dragon","vk","sberzvuk","tutu","garret","diksi","rosatom","bankusa","gigachat","sberkosmos","spa","kurs","music","asmr","fashion","avatars","miratorg","vtb"];
+const ORDER = ["dragon","vk","sberzvuk","tutu","garret","diksi","rosatom","bankusa","gigachat","sberkosmos","spa","kurs","music","asmr","fashion","avatars","miratorg","vtb","tbankkhl"];
 
 // Long-form details for each case
 const DETAILS = {
+  tbankkhl: {
+    client: "Т-Банк × КХЛ", year: "2026",
+    format: ["Рекламный спот","AI + классический VFX","32 сек"],
+    tags: ["VFX","AI","COMPOSITING"],
+    lead: "Спот Т-Банка для КХЛ: снятый материал довели до эфира гибридным пайплайном — классический композ там, где нужна точность, и AI там, где ручная работа стоила бы недель.",
+    description: [
+      "Съёмка дала живую фактуру — болельщиков, лёд, игроков, офис, — но на площадке не было ни полной арены, ни готовых экранов: трибуны полупустые, медиакуб, мониторы и телефон сняты с зелёным полем. Всё, чего не хватало в кадре, мы досоздали на посте.",
+      "Классическая часть — трекинг и композ: медиакуб арены с трансляцией матча, бортовой рекламой и брендингом Т × КХЛ, замены хромакея на мониторах, ноутбуке и телефоне с анимированным интерфейсом продукта.",
+      "AI-часть — массовка на трибунах, здания за окнами и фоны, AI-клинап и AI-покрас кадров. Это то, что раньше делалось вручную по кадру; здесь оно встало в общий пайплайн и прошло через единый цвет вместе с остальным материалом.",
+      "Ниже — шторка: слева исходник со съёмки, справа то, что ушло в эфир. Кнопки под ней перематывают на шоты с самой заметной доработкой.",
+    ],
+    stats: [
+      { n: "32 c", l: "хронометраж" },
+      { n: "9",    l: "шотов с VFX-доработкой" },
+      { n: "AI + VFX", l: "гибридный пайплайн" },
+    ],
+    ba: {
+      before: "/uploads/tbank-khl-before.mp4",
+      after:  "/uploads/tbank-khl-after.mp4",
+      poster: "/uploads/tbank-khl-poster.jpg",
+      labelBefore: "Исходник",
+      labelAfter: "Финал",
+      caption: "Тяни разделитель. Слева — снятый материал, справа — эфирная версия.",
+      shots: [
+        { t: 0.0,  l: "Трибуны" },
+        { t: 2.4,  l: "Медиакуб" },
+        { t: 8.2,  l: "Лёд" },
+        { t: 19.1, l: "Экраны в офисе" },
+        { t: 21.9, l: "Крупный план" },
+        { t: 29.9, l: "Телефон" },
+      ],
+    },
+  },
   dragon: {
     client: "Филиппины · Манила", year: "2025",
     format: ["AI-видео","Cinematic","10 недель"],
@@ -1284,6 +1368,83 @@ function filterCss(data) {
   return `filter: saturate(0.55) contrast(1.05) hue-rotate(${data.hueShift || 0}deg);`;
 }
 
+// ------- до / после (шторка) -------------------------------------------
+// Два <video> друг на друге, верхний («до») режется по clip-path.
+// «До» всегда подтягивается к «после», если разошлись больше чем на 0.08 с,
+// иначе через минуту слева и справа будут разные моменты.
+function fmtT(t) { const s = Math.floor(t); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+function renderBA(data) {
+  const ba = data && data.ba;
+  if (!ba || !ba.before || !ba.after) return "";
+  const shots = (ba.shots || []).filter(x => x && typeof x.t === "number");
+  return `
+    <section class="cd-ba">
+      <div class="cd-section-head">
+        <span class="eyebrow">До / после</span>
+        <h2>Что изменилось в кадре</h2>
+      </div>
+      <div class="ba" data-ba tabindex="0" role="slider" aria-label="Сравнение до и после" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+        <video class="after" src="${ba.after}"${ba.poster ? ` poster="${ba.poster}"` : ""} muted loop playsinline preload="metadata"></video>
+        <div class="before"><video src="${ba.before}" muted loop playsinline preload="metadata"></video></div>
+        <span class="line"></span><span class="grip"></span>
+        <span class="tag l">${escapeHtml(ba.labelBefore || "До")}</span>
+        <span class="tag r">${escapeHtml(ba.labelAfter || "После")}</span>
+      </div>
+      ${shots.length ? `<div class="ba-shots">${shots.map(x =>
+        `<button type="button" class="ba-shot" data-t="${x.t}"><span class="t">${fmtT(x.t)}</span>${escapeHtml(x.l)}</button>`).join("")}</div>` : ""}
+      ${ba.caption ? `<p class="ba-cap">${escapeHtml(ba.caption)}</p>` : ""}
+    </section>`;
+}
+let baObservers = [];
+function initBA() {
+  baObservers.forEach(o => o.disconnect()); baObservers = [];
+  document.querySelectorAll("[data-ba]").forEach(box => {
+    const after = box.querySelector("video.after");
+    const before = box.querySelector(".before video");
+    if (!after || !before) return;
+    const DRIFT = 0.08;
+    const setP = p => {
+      p = Math.max(0, Math.min(100, p));
+      box.style.setProperty("--x", p.toFixed(2) + "%");
+      box.setAttribute("aria-valuenow", Math.round(p));
+    };
+    const setX = cx => { const r = box.getBoundingClientRect(); setP((cx - r.left) / r.width * 100); };
+    let drag = false;
+    box.addEventListener("pointerdown", e => { drag = true; box.setPointerCapture(e.pointerId); setX(e.clientX); });
+    box.addEventListener("pointermove", e => { if (drag) setX(e.clientX); });
+    ["pointerup", "pointercancel"].forEach(ev => box.addEventListener(ev, e => {
+      drag = false; try { box.releasePointerCapture(e.pointerId); } catch (_) {}
+    }));
+    box.addEventListener("keydown", e => {
+      const cur = parseFloat(box.style.getPropertyValue("--x")) || 50;
+      if (e.key === "ArrowLeft")  { setP(cur - 4); e.preventDefault(); }
+      if (e.key === "ArrowRight") { setP(cur + 4); e.preventDefault(); }
+    });
+    const sync = () => { if (Math.abs(before.currentTime - after.currentTime) > DRIFT) before.currentTime = after.currentTime; };
+    const play = v => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+    after.addEventListener("timeupdate", sync);
+    after.addEventListener("seeked", sync);
+    after.addEventListener("play", () => { sync(); play(before); });
+    after.addEventListener("pause", () => before.pause());
+
+    const chips = Array.from(box.parentNode.querySelectorAll(".ba-shot"));
+    const times = chips.map(c => parseFloat(c.dataset.t));
+    chips.forEach(c => c.addEventListener("click", () => {
+      const t = parseFloat(c.dataset.t);
+      after.currentTime = t; before.currentTime = t; play(after);
+    }));
+    if (chips.length) after.addEventListener("timeupdate", () => {
+      let k = 0; times.forEach((t, i) => { if (after.currentTime >= t - 0.05) k = i; });
+      chips.forEach((c, i) => c.classList.toggle("on", i === k));
+    });
+
+    const io = new IntersectionObserver(es => es.forEach(en => {
+      if (en.isIntersecting) play(after); else { after.pause(); before.pause(); }
+    }), { threshold: 0.25 });
+    io.observe(box); baObservers.push(io);
+  });
+}
+
 // ------- render case ----------------------------------------------------
 function renderCase(data) {
   if (!data) {
@@ -1415,6 +1576,8 @@ function renderCase(data) {
       </div>
     </section>
 
+    ${renderBA(data)}
+
     ${statsHtml ? `<section class="cd-stats">${statsHtml}</section>` : ""}
 
     ${galleryHtml ? `<section class="cd-gallery ${galleryClass}">${galleryHtml}</section>` : ""}
@@ -1453,6 +1616,7 @@ function update() {
   }
   // Re-apply overrides to newly rendered DOM
   if (window.AdeptEdit) window.AdeptEdit.apply();
+  initBA();
 }
 
 // Re-render when content is fetched/changed by the edit module
