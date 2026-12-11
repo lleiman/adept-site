@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>ADEPT — AI + CG для брендов</title>
-  <meta name="description" content="AI + CG для брендов. Ускоряем классический продакшн и оптимизируем бюджеты до 50% за счёт AI-пайплайнов." />
+  <title>ADEPT — AI внутри классического продакшна</title>
+  <meta name="description" content="Досоздаём то, что не сняли: массовка, фоны, экраны, клинап и цвет — в одном пайплайне со съёмкой и CG. Юридически чистый AI-контент с передачей исключительных прав." />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="alternate icon" type="image/png" href="/favicon.png" />
   <!-- Open Graph — text-only social preview (Telegram pulls /favicon.svg as the icon) -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="ADEPT" />
   <meta property="og:title" content="ADEPT — AI Production Studio" />
-  <meta property="og:description" content="AI + CG для брендов. Ускоряем классический продакшн и оптимизируем бюджеты брендов до 50% за счёт AI-пайплайнов. Полная юридическая чистота AI-контента." />
+  <meta property="og:description" content="Досоздаём то, что не сняли: массовка, фоны, экраны, клинап и цвет — в одном пайплайне со съёмкой и CG. Юридически чистый AI-контент с передачей исключительных прав." />
   <meta property="og:url" content="https://adept.vision/" />
   <meta property="og:locale" content="ru_RU" />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="ADEPT — AI Production Studio" />
-  <meta name="twitter:description" content="AI + CG для брендов. Ускоряем продакшн и оптимизируем бюджеты до 50%." />
+  <meta name="twitter:description" content="Досоздаём то, что не сняли: массовка, фоны, экраны, клинап и цвет — в одном пайплайне со съёмкой и CG. Юридически чистый AI-контент с передачей исключительных прав." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://player.vimeo.com" />
@@ -641,6 +641,61 @@
     html { scroll-behavior: smooth; }
     /* Admin toggle: hide the «Работаем с» strip until brand logos arrive */
     body[data-brands-hidden="1"] .brands { display: none; }
+    /* ===== preview: new sections ===== */
+    .pv-sec { margin: 96px 0 0; scroll-margin-top: 24px; }
+    .pv-head { max-width: 760px; margin: 0 0 28px; }
+    .pv-head .eyebrow { display: block; margin-bottom: 12px; font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--lime-2); }
+    .pv-head h2 { font-family: "Unbounded", "Onest", sans-serif; font-weight: 600; letter-spacing: -.01em; line-height: 1.05; font-size: clamp(28px, 3.4vw, 44px); }
+    .pv-lead { margin-top: 14px; color: var(--muted); font-size: 17px; line-height: 1.5; max-width: 62ch; }
+    .pv-cards { display: grid; gap: 16px; }
+    .pv-cards.c3 { grid-template-columns: repeat(3, 1fr); }
+    .pv-cards.c4 { grid-template-columns: repeat(4, 1fr); }
+    .pv-card, .pv-post { background: var(--bg-2); border-radius: var(--card-radius); padding: 26px 24px 24px; display: flex; flex-direction: column; gap: 12px; min-height: 260px; }
+    .pv-card h3, .pv-post h3, .pv-person h3 { font-family: "Unbounded", "Onest", sans-serif; font-weight: 600; font-size: 20px; line-height: 1.15; letter-spacing: -.005em; }
+    .pv-card p, .pv-post p { color: var(--ink-2); font-size: 15px; line-height: 1.5; }
+    .pv-num { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--muted); }
+    .pv-ex { margin-top: auto; align-self: flex-start; background: var(--lime); color: var(--ink); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; }
+    .pv-rights { margin-top: 16px; display: flex; gap: 20px; align-items: baseline; padding: 20px 24px; border: 1px solid var(--line); border-radius: var(--card-radius); }
+    .pv-rights-k { font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); flex: 0 0 auto; }
+    .pv-rights-v { font-size: 17px; font-weight: 500; }
+    .pv-person { position: relative; }
+    .pv-ph { aspect-ratio: 4 / 5; border-radius: var(--card-radius); background: var(--bg-2) center / cover no-repeat; margin-bottom: 14px; position: relative; overflow: hidden; }
+    .pv-person p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+    .pv-list { border-top: 1px solid var(--line); }
+    .pv-row { display: grid; grid-template-columns: 160px 1fr 1.6fr; gap: 24px; padding: 22px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+    .pv-row-k { font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    .pv-row-t { font-family: "Unbounded", "Onest", sans-serif; font-weight: 600; font-size: 22px; }
+    .pv-row-d { color: var(--ink-2); font-size: 15px; line-height: 1.5; }
+    .pv-post { min-height: 220px; background: transparent; border: 1px solid var(--line); }
+    .pv-post-k { align-self: flex-start; font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    .pv-ba { margin-top: 64px; }
+    .pv-ba-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: 14px; }
+    .pv-hint { color: var(--muted); }
+    .pv-link { color: var(--ink); font-weight: 600; text-decoration: none; border-bottom: 2px solid var(--lime); }
+    /* before/after (same as case.html) */
+    .ba { position: relative; width: 100%; overflow: hidden; background: #000; border-radius: var(--card-radius); touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: ew-resize; --x: 50%; aspect-ratio: 16 / 9; }
+    .ba:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+    .ba video { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .ba .before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--x)) 0 0); }
+    .ba .line { position: absolute; top: 0; bottom: 0; left: var(--x); width: 2px; background: #fff; transform: translateX(-1px); pointer-events: none; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+    .ba .grip { position: absolute; top: 50%; left: var(--x); width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: var(--lime); box-shadow: 0 2px 12px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; gap: 4px; pointer-events: none; }
+    .ba .grip::before, .ba .grip::after { content: ""; border: 5px solid transparent; }
+    .ba .grip::before { border-right-color: var(--ink); }
+    .ba .grip::after { border-left-color: var(--ink); }
+    .ba .tag { position: absolute; top: 16px; padding: 6px 10px; border-radius: 999px; background: rgba(11,11,8,.62); color: #fff; pointer-events: none; font: 500 10px/1 "JetBrains Mono", monospace; letter-spacing: .14em; text-transform: uppercase; }
+    .ba .tag.l { left: 16px; } .ba .tag.r { right: 16px; }
+    .pv-flag { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 50; background: var(--ink); color: #fff; font: 500 11px/1 "JetBrains Mono", monospace; letter-spacing: .12em; text-transform: uppercase; padding: 10px 14px; border-radius: 999px; pointer-events: none; }
+    @media (max-width: 960px) {
+      .pv-cards.c3 { grid-template-columns: 1fr; }
+      .pv-cards.c4 { grid-template-columns: repeat(2, 1fr); }
+      .pv-row { grid-template-columns: 1fr; gap: 6px; }
+    }
+    @media (max-width: 720px) {
+      .pv-sec { margin-top: 64px; }
+      .pv-card { min-height: 0; }
+      .pv-rights { flex-direction: column; gap: 8px; }
+      .ba .grip { width: 38px; height: 38px; margin: -19px 0 0 -19px; }
+    }
   </style>
   <link rel="stylesheet" href="/cards.css" />
   <link rel="stylesheet" href="/edit-mode.css" />
@@ -651,15 +706,17 @@
     <header class="header">
       <a class="logo logo-text" href="/" aria-label="ADEPT"><span class="l-ad">AD</span><span class="l-ept">EPT</span></a>
       <nav class="header-nav" aria-label="Главная навигация">
-        <a href="#showreel" data-section="showreel">ShowReel</a>
         <a href="#cases" data-section="cases">Кейсы</a>
-        <a href="/portfolio" data-section="portfolio">Портфолио</a>
+        <a href="#method" data-section="method">Как работаем</a>
+        <a href="#team" data-section="team">Команда</a>
+        <a href="#media" data-section="media">Медиа</a>
+        <a href="#blog" data-section="blog">Блог</a>
         <a href="#contact" data-section="contact">Связаться</a>
       
-      <button class="header-burger" aria-label="Меню" type="button">
-        <span></span><span></span><span></span>
-      </button>
     </nav>
+    <button class="header-burger" aria-label="Меню" type="button">
+      <span></span><span></span><span></span>
+    </button>
     </header>
 
     <!-- Кнопка лежит рядом с первым экраном, а не внутри: на телефоне он
@@ -673,8 +730,8 @@
       <div class="scrim"></div>
       <div class="h-corner"></div>
       <div class="h-text">
-        <h1><span data-edit="hero.line1">AI + CG</span><br/><span data-edit="hero.line2">для брендов</span></h1>
-        <p class="h-sub" data-edit="hero.sub">Ускоряем классический продакшн и оптимизируем бюджеты брендов до 40% за счет AI-пайплайнов.</p>
+        <h1><span data-edit="preview.hero.line1">Досоздаём то,</span><br/><span data-edit="preview.hero.line2">что не сняли</span></h1>
+        <p class="h-sub" data-edit="preview.hero.sub">AI-студия внутри классического продакшна: массовка, фоны, экраны, клинап и цвет — в одном пайплайне со съёмкой и CG.</p>
       </div>
       <div class="edt-img-ctl">
         <button data-img-action="replace" data-img-target="hero">Картинка</button>
@@ -690,10 +747,22 @@
       </button>
     </div>
 
-    <section class="tagline">
-      <div class="lead" data-edit="tagline.lead">Студия визуального AI-продакшна.</div>
-      <div class="div"></div>
-      <div class="sub" data-edit="tagline.sub">Синтезируем классический CGI и технологии искусственного интеллекта.</div>
+    <section class="pv-sec pv-ba" id="proof">
+      <div class="pv-head">
+        <span class="eyebrow" data-edit="preview.proof.eyebrow">Метод</span>
+        <h2 data-edit="preview.proof.h2">Слева — снято. Справа — эфир.</h2>
+        <p class="pv-lead" data-edit="preview.proof.lead">Т-Банк × КХЛ: полупустые трибуны, зелёный медиакуб и хромакей на экранах — на съёмке. Массовка, трансляция, интерфейсы, клинап и цвет — у нас.</p>
+      </div>
+      <div class="ba" data-ba tabindex="0" role="slider" aria-label="Сравнение до и после" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+        <video class="after" src="/uploads/tbank-khl-after.mp4" poster="/uploads/tbank-khl-poster.jpg" muted loop playsinline preload="metadata"></video>
+        <div class="before"><video src="/uploads/tbank-khl-before.mp4" muted loop playsinline preload="metadata"></video></div>
+        <span class="line"></span><span class="grip"></span>
+        <span class="tag l">Съёмка</span><span class="tag r">Эфир</span>
+      </div>
+      <div class="pv-ba-foot">
+        <span class="pv-hint">Тяни разделитель</span>
+        <a class="pv-link" href="/case#tbankkhl"><span data-edit="preview.proof.link">Кейс целиком</span> →</a>
+      </div>
     </section>
 
     <section class="cases-grid" id="cases" data-list></section>
@@ -706,6 +775,118 @@
         </svg>
       </a>
     </div>
+
+
+    <section class="pv-sec" id="method">
+      <div class="pv-head">
+        <span class="eyebrow" data-edit="preview.method.eyebrow">Как работаем</span>
+        <h2 data-edit="preview.method.h2">Три формата — один пайплайн</h2>
+      </div>
+      <div class="pv-cards c3">
+        <article class="pv-card">
+          <span class="pv-num">01</span>
+          <h3 data-edit="preview.method.1.t">Пост к живой съёмке</h3>
+          <p data-edit="preview.method.1.p">Досоздаём то, чего не было на площадке: массовку, фоны, здания за окнами, экраны и интерфейсы. AI-клинап и AI-покрас — в одном цвете с материалом.</p>
+          <span class="pv-ex" data-edit="preview.method.1.ex">Т-Банк × КХЛ</span>
+        </article>
+        <article class="pv-card">
+          <span class="pv-num">02</span>
+          <h3 data-edit="preview.method.2.t">Полностью AI-ролик</h3>
+          <p data-edit="preview.method.2.p">От сценария и раскадровки до мастера: персонажи, мир, продукт. Классический CG там, где нужна точность упаковки и пэкшота.</p>
+          <span class="pv-ex" data-edit="preview.method.2.ex">Rostic's · Филиппины — история дракона</span>
+        </article>
+        <article class="pv-card">
+          <span class="pv-num">03</span>
+          <h3 data-edit="preview.method.3.t">Адаптации и масштаб</h3>
+          <p data-edit="preview.method.3.p">Версии одного ролика под рынки, языки, лица и форматы — из общего набора ассетов, без пересъёмки.</p>
+          <span class="pv-ex" data-edit="preview.method.3.ex">Мультирыночные OLV</span>
+        </article>
+      </div>
+      <div class="pv-rights">
+        <span class="pv-rights-k" data-edit="preview.rights.k">Права</span>
+        <span class="pv-rights-v" data-edit="preview.rights.v">Юридически чистый AI-контент. Передаём исключительные права по B2B-договору — как в классическом продакшне.</span>
+      </div>
+    </section>
+
+    <section class="pv-sec" id="team">
+      <div class="pv-head">
+        <span class="eyebrow" data-edit="preview.team.eyebrow">Команда</span>
+        <h2 data-edit="preview.team.h2">Кто отвечает за кадр</h2>
+      </div>
+      <div class="pv-cards c3">
+        <article class="pv-person">
+          <div class="pv-ph pic" data-crop data-edit-img="preview.team.0" style="background-image:url('/uploads/team-leiman-full.jpg')"></div>
+          <div class="edt-img-ctl"><button data-img-action="replace" data-img-target="preview.team.0">Фото</button><button data-img-action="reset" data-img-target="preview.team.0" class="ghost">Сбросить</button></div>
+          <h3 data-edit="preview.team.0.name">Лев Лейман</h3>
+          <p data-edit="preview.team.0.role">Кофаундер, генеральный продюсер</p>
+        </article>
+        <article class="pv-person">
+          <div class="pv-ph pic" data-crop data-edit-img="preview.team.1" style="background-image:url('/uploads/team-chemeris-full.jpg')"></div>
+          <div class="edt-img-ctl"><button data-img-action="replace" data-img-target="preview.team.1">Фото</button><button data-img-action="reset" data-img-target="preview.team.1" class="ghost">Сбросить</button></div>
+          <h3 data-edit="preview.team.1.name">Лев Чемерис</h3>
+          <p data-edit="preview.team.1.role">Кофаундер, продажи и бэк-офис</p>
+        </article>
+        <article class="pv-person">
+          <div class="pv-ph pic" data-crop data-edit-img="preview.team.2" style="background-image:url('/uploads/team-gusarov-full.jpg')"></div>
+          <div class="edt-img-ctl"><button data-img-action="replace" data-img-target="preview.team.2">Фото</button><button data-img-action="reset" data-img-target="preview.team.2" class="ghost">Сбросить</button></div>
+          <h3 data-edit="preview.team.2.name">Алексей Гусаров</h3>
+          <p data-edit="preview.team.2.role">Кофаундер, технический директор</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="pv-sec" id="media">
+      <div class="pv-head">
+        <span class="eyebrow" data-edit="preview.media.eyebrow">Медиа</span>
+        <h2 data-edit="preview.media.h2">Учим, показываем, пишем</h2>
+      </div>
+      <div class="pv-list">
+        <div class="pv-row">
+          <span class="pv-row-k" data-edit="preview.media.0.k">Выставка</span>
+          <span class="pv-row-t" data-edit="preview.media.0.t">Лувр</span>
+          <span class="pv-row-d" data-edit="preview.media.0.d">Работы ста студентов программы для AI-креаторов, созданной вместе с Эллен Шейдлин</span>
+        </div>
+        <div class="pv-row">
+          <span class="pv-row-k" data-edit="preview.media.1.k">Образование</span>
+          <span class="pv-row-t" data-edit="preview.media.1.t">Университет Иннополис</span>
+          <span class="pv-row-d" data-edit="preview.media.1.d">Учебная программа по AI-продакшну</span>
+        </div>
+        <div class="pv-row">
+          <span class="pv-row-k" data-edit="preview.media.2.k">Курс</span>
+          <span class="pv-row-t" data-edit="preview.media.2.t">AI для нейрокреаторов</span>
+          <span class="pv-row-d" data-edit="preview.media.2.d">150 выпускников</span>
+        </div>
+        <div class="pv-row">
+          <span class="pv-row-k" data-edit="preview.media.3.k">Канал</span>
+          <span class="pv-row-t" data-edit="preview.media.3.t">ADEPTS</span>
+          <span class="pv-row-d" data-edit="preview.media.3.d">Telegram о коммерческом AI-продакшне · 10K подписчиков</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="pv-sec" id="blog">
+      <div class="pv-head">
+        <span class="eyebrow" data-edit="preview.blog.eyebrow">Блог</span>
+        <h2 data-edit="preview.blog.h2">Разборы и пайплайны</h2>
+      </div>
+      <div class="pv-cards c3">
+        <article class="pv-post">
+          <span class="pv-post-k" data-edit="preview.blog.0.k">Скоро</span>
+          <h3 data-edit="preview.blog.0.t">Как мы досоздали арену для Т-Банка × КХЛ</h3>
+          <p data-edit="preview.blog.0.p">Массовка, медиакуб и экраны: что делали классикой, а что — AI.</p>
+        </article>
+        <article class="pv-post">
+          <span class="pv-post-k" data-edit="preview.blog.1.k">Скоро</span>
+          <h3 data-edit="preview.blog.1.t">Где AI экономит в продакшне, а где нет</h3>
+          <p data-edit="preview.blog.1.p">Честная карта задач: что дешевле генерировать, а что всё ещё снимать.</p>
+        </article>
+        <article class="pv-post">
+          <span class="pv-post-k" data-edit="preview.blog.2.k">Скоро</span>
+          <h3 data-edit="preview.blog.2.t">Права на AI-контент</h3>
+          <p data-edit="preview.blog.2.p">Что именно передаём клиенту и почему это выдерживает юристов банков.</p>
+        </article>
+      </div>
+    </section>
 
     <section class="brands" aria-label="Бренды-клиенты">
       <span class="label">Работаем с</span>
@@ -722,6 +903,7 @@
         </div>
 
         <form class="form" id="contact-form">
+          <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" />
           <div class="row">
             <div class="field">
               <label for="f-name" data-edit="cta.form.label_name">Имя / Бренд</label>
@@ -741,7 +923,7 @@
                 </svg>
               </span>
             </button>
-            <a class="btn-tg" href="https://t.me/leimanleo" data-edit-href="cta.form.tg_url" target="_blank" rel="noopener noreferrer">
+            <a class="btn-tg" href="https://t.me/soldatov_dm" data-edit-href="cta.form.tg_url" target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
               </svg>
@@ -751,8 +933,8 @@
           </div>
         </form>
         <div class="meta">
-          <div class="row"><span class="k" data-edit="cta.meta.tg_k">Telegram</span><span class="v"><a href="https://t.me/aiadepts" data-edit="cta.meta.tg_v">@aiadepts</a></span></div>
-          <div class="row"><span class="k" data-edit="cta.meta.email_k">E-mail</span><span class="v"><a href="mailto:hi@adept.studio" data-edit="cta.meta.email_v">hi@adept.studio</a></span></div>
+          <div class="row"><span class="k" data-edit="cta.meta.tg_k">Telegram</span><span class="v"><a href="https://t.me/soldatov_dm" target="_blank" rel="noopener noreferrer" data-edit="cta.meta.tg_v">@soldatov_dm</a></span></div>
+          <div class="row"><span class="k" data-edit="cta.meta.email_k">E-mail</span><span class="v"><a href="mailto:ds@adept.vision" data-edit="cta.meta.email_v">ds@adept.vision</a></span></div>
         </div>
       </div>
     </section>
@@ -873,6 +1055,7 @@ const CASES = {
   miratorg:   { eyebrow: "AI-VIDEO · МИРАТОРГ",        title: "Мираторг — тендер-ролик",        brand: "Мираторг",      hueShift: 90,  img: "" },
   vtb:        { eyebrow: "TENDER · ВТБ",               title: "ВТБ — тендерный ролик",          brand: "ВТБ",           hueShift: 220, img: "" },
   tbankkhl:   { eyebrow: "AI + VFX · Т-БАНК × КХЛ",         title: "Т-Банк × КХЛ — спот",            brand: "Т-Банк",        hueShift: 0,   img: "/uploads/tbank-khl-poster.jpg" },
+  acoola:     { eyebrow: "AI + VFX · ACOOLA",         title: "Acoola — зима в горах",            brand: "Acoola",        hueShift: 0,   img: "/uploads/acoola-poster.jpg" },
 };
 
 // Static asymmetric grid: 12-col template, each entry is [id, "sp-N h-X"].
@@ -885,7 +1068,7 @@ const CASES = {
 const DEFAULT_ORDER = [
   "dragon", "vk", "sberzvuk", "tutu", "garret", "diksi", "rosatom",
   "bankusa", "gigachat", "sberkosmos", "spa", "kurs", "music",
-  "asmr", "fashion", "avatars", "miratorg", "vtb", "tbankkhl"
+  "asmr", "fashion", "avatars", "miratorg", "vtb", "tbankkhl", "acoola"
 ];
 const SIZE_PATTERN = [
   "sp-7 h-l",  // 0 — row 1 wide
@@ -1077,17 +1260,40 @@ window.addEventListener("adept-content-loaded", renderCases);
   const form = $("#contact-form");
   const hint = $("#form-hint");
   const btn = $("#form-btn-text");
-  form.addEventListener("submit", (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = $("#f-name").value.trim();
     const contact = $("#f-contact").value.trim();
     if (!name && !contact) return;
-    btn.textContent = "Отправлено";
-    if (hint) { hint.textContent = "Принято. Свяжемся в течение рабочего дня."; hint.hidden = false; }
+    const hp = form.querySelector('input[name="website"]');
+    btn.textContent = "Отправляю…";
+    let ok = false;
+    try {
+      const r = await fetch("/api/lead", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, contact, page: location.pathname + location.hash, website: hp ? hp.value : "" })
+      });
+      ok = r.ok;
+    } catch (_) {}
+    if (ok) {
+      btn.textContent = "Отправлено";
+      if (hint) { hint.textContent = "Заявка у нас. Ответим в течение рабочего дня."; hint.hidden = false; }
+      form.reset();
+    } else {
+      // Сервер не ответил — не делаем вид, что всё ушло: открываем письмо.
+      btn.textContent = "Отправить";
+      if (hint) { hint.textContent = "Не получилось отправить — открываем письмо на ds@adept.vision."; hint.hidden = false; }
+      const body = encodeURIComponent(`Имя / бренд: ${name}
+Контакт: ${contact}
+
+Задача:
+`);
+      location.href = `mailto:ds@adept.vision?subject=${encodeURIComponent("Заявка с сайта ADEPT")}&body=${body}`;
+    }
     setTimeout(() => {
       btn.textContent = "Отправить";
       if (hint) { hint.hidden = true; hint.textContent = ""; }
-    }, 4000);
+    }, 6000);
   });
 })();
 
@@ -1147,5 +1353,25 @@ window.addEventListener("adept-content-loaded", renderCases);
 </script>
 <script src="/edit-mode.js" defer></script>
 
+  <script>
+  (function () {
+    document.querySelectorAll("[data-ba]").forEach(function (box) {
+      var after = box.querySelector("video.after"), before = box.querySelector(".before video");
+      function setP(p) { p = Math.max(0, Math.min(100, p)); box.style.setProperty("--x", p.toFixed(2) + "%"); box.setAttribute("aria-valuenow", Math.round(p)); }
+      function setX(cx) { var r = box.getBoundingClientRect(); setP((cx - r.left) / r.width * 100); }
+      var drag = false;
+      box.addEventListener("pointerdown", function (e) { drag = true; box.setPointerCapture(e.pointerId); setX(e.clientX); });
+      box.addEventListener("pointermove", function (e) { if (drag) setX(e.clientX); });
+      ["pointerup", "pointercancel"].forEach(function (ev) { box.addEventListener(ev, function (e) { drag = false; try { box.releasePointerCapture(e.pointerId); } catch (_) {} }); });
+      box.addEventListener("keydown", function (e) { var c = parseFloat(box.style.getPropertyValue("--x")) || 50; if (e.key === "ArrowLeft") { setP(c - 4); e.preventDefault(); } if (e.key === "ArrowRight") { setP(c + 4); e.preventDefault(); } });
+      function sync() { if (Math.abs(before.currentTime - after.currentTime) > 0.08) before.currentTime = after.currentTime; }
+      function play(v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      after.addEventListener("timeupdate", sync); after.addEventListener("seeked", sync);
+      after.addEventListener("play", function () { sync(); play(before); });
+      after.addEventListener("pause", function () { before.pause(); });
+      new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) play(after); else { after.pause(); before.pause(); } }); }, { threshold: 0.25 }).observe(box);
+    });
+  })();
+  </script>
 </body>
 </html>
