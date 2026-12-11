@@ -705,3 +705,11 @@ body.cb-open { overflow: hidden; }
   .cb-row-stat input:first-child,
   .cb-row-team input:first-child { grid-column: 1 / -1; }
 }
+
+/* ---- кадрирование фото ([data-crop]) ---- */
+.crop-ctl { display: none; position: absolute; left: 10px; bottom: 10px; z-index: 5; gap: 6px; align-items: center; }
+body.edit-mode .crop-ctl { display: flex; }
+.crop-ctl button { appearance: none; border: 0; border-radius: 999px; background: #cfe430; color: #0b0b08; font: 600 13px/1 Onest, system-ui, sans-serif; min-width: 30px; height: 30px; padding: 0 10px; cursor: pointer; }
+.crop-ctl span { font: 500 11px/1 "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: rgba(11,11,8,.6); padding: 7px 9px; border-radius: 999px; }
+body.edit-mode [data-crop] { cursor: grab; touch-action: none; outline: 2px dashed rgba(207,228,48,.9); outline-offset: -2px; }
+body.edit-mode [data-crop]:active { cursor: grabbing; }
