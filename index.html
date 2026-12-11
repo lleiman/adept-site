@@ -761,7 +761,7 @@
       </div>
       <div class="pv-ba-foot">
         <span class="pv-hint">Тяни разделитель</span>
-        <a class="pv-link" href="/case#tbankkhl"><span data-edit="preview.proof.link">Кейс целиком</span> →</a>
+        <a class="pv-link" href="/case/tbankkhl"><span data-edit="preview.proof.link">Кейс целиком</span> →</a>
       </div>
     </section>
 
@@ -1162,7 +1162,7 @@ function renderCases() {
     const _cc = (window.AdeptEdit && window.AdeptEdit.content && window.AdeptEdit.content()) || window.__ADEPT_CONTENT__ || {};
     const hasVimeo = _cc.cases && _cc.cases[id] && _cc.cases[id].vimeo && _cc.cases[id].vimeo.id;
     return `
-      <a class="case ${cls}${isHidden ? ' case--hidden' : ''}" href="case.html#${id}" data-id="${id}" draggable="false">
+      <a class="case ${cls}${isHidden ? ' case--hidden' : ''}" href="/case/${id}" data-id="${id}" draggable="false">
         <div class="pic" data-edit-img="cases.${id}"${picStyle}></div>
         <div class="scrim"></div>
         <div class="case-cta">
