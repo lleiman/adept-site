@@ -38,7 +38,8 @@ function localContent(raw) {
     const d = c.details[id] ||= {};
     d.client = brand; d.lead = lead; d.description = desc.split("\n");
     const labels=stats.split("|");
-    d.stats = labels.map((l,i)=>({...d.stats?.[i],l,n:translate(d.stats?.[i]?.n)}));
+    const oldStats = d.stats || c.customCases?.[id]?.details?.stats || [];
+    d.stats = labels.map((l,i)=>({...(oldStats[i]||{}),l,...(oldStats[i]?.n!=null?{n:translate(oldStats[i].n)}:{})}));
     if (id==="tutu" && d.stats[1]) d.stats[1].n="Photoshop";
     if (c.customCases?.[id]) {
       const cc=c.customCases[id]; Object.assign(cc,{title,brand,eyebrow});
@@ -85,6 +86,32 @@ function localPage(html, filename, req, raw) {
     });
     $("a[href]").each((_,el)=>{let h=$(el).attr("href");if(/^\/(?:$|#|portfolio(?:$|[?#])|case(?:$|[/?#]))/.test(h))$(el).attr("href","/en"+h);});
   }
+  $("script:not([src])").each((_,el)=>{
+    let code=$(el).html()||"";
+    if(!code || code.includes("window.__ADEPT_CONTENT__") && code.startsWith("window.__ADEPT_CONTENT__="))return;
+    code=code.replace(/href="(?:\/case#|case\.html#|#)\$\{id\}"/g,'href="'+prefix+'/case/${id}"');
+    if(filename==="case.html"){
+      code=code.replace('return q.get("id") || "dragon";','return q.get("id") || (location.pathname.match(/\\/case\\/([a-z0-9-]+)\\/?$/)||[])[1] || "dragon";');
+      code=code.replaceAll('|| {};','|| window.__ADEPT_CONTENT__ || {};');
+    }
+    if(en){
+      for(const [ru,eng] of Object.entries(locale.ui).sort((a,b)=>b[0].length-a[0].length)){
+        // Only replace complete literal values or markup text, not arbitrary substrings of JavaScript.
+        code=code.split('"'+ru+'"').join(JSON.stringify(eng));
+        code=code.split('>'+ru+'<').join('>'+eng+'<');
+      }
+      code=code.replaceAll('href="/"','href="/en/"');
+    }
+    if (code.includes('btn.textContent = "Отправлено"') || code.includes('btn.textContent = "Sent"')) {
+      code=code.replace(/btn\.textContent = "(?:Отправлено|Sent)";[\s\S]*?\}, 4000\);/, 'if (!name || !contact) return; const email = '+JSON.stringify(raw.cta?.meta?.email_v || "hi@adept.studio")+'; location.href = "mailto:"+email+"?subject="+encodeURIComponent("ADEPT project inquiry")+"&body="+encodeURIComponent("Name / Brand: "+name+"\\nContact: "+contact);');
+    }
+    $(el).text(code);
+  });
+  $("#f-name,#f-contact").attr("required","required");
+  $("#form-btn-text").text(en?"Open email":"Написать на почту");
+  const email=raw.cta?.meta?.email_v, tg=raw.cta?.meta?.tg_v;
+  if(typeof email==="string"&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) $('a[data-edit="cta.meta.email_v"]').attr("href","mailto:"+email);
+  if(typeof tg==="string"&&/^@[a-zA-Z0-9_]+$/.test(tg)) $('a[data-edit="cta.meta.tg_v"]').attr("href","https://t.me/"+tg.slice(1));
   const switcher=$("<a>").attr({href:(en?"":"/en")+suffix+"?lang="+(en?"ru":"en"),hreflang:en?"ru":"en","aria-label":en?"Switch to Russian":"English version",class:"language-switch"}).text(en?"RU":"EN");
   nav.prepend(switcher);
   $("<style>").text(".header-nav .language-switch{border:1px solid currentColor;border-radius:999px;padding:7px 10px;white-space:nowrap;font-size:11px}html[lang=en] .hero .h-text h1{font-size:clamp(23px,6vw,83px)}").appendTo("head");
