@@ -76,7 +76,7 @@ function localPage(html, filename, req, raw) {
   $("link[rel=canonical],link[hreflang]").remove();
   $("<link>").attr({rel:"canonical",href:url}).appendTo("head");
   for(const [lang,p] of [["ru",""],["en","/en"],["x-default",""]]) $("<link>").attr({rel:"alternate",hreflang:lang,href:SITE+p+suffix}).appendTo("head");
-  if(filename==="case.html"&&!id) setMeta("robots","noindex,follow");
+  if(filename==="case.html"&&(!id||(raw.ui?.hiddenCases||[]).includes(id))) setMeta("robots","noindex,follow");
   const nav=$(".header-nav");
   if(en){
     $("body").find("*").each((_,el)=>{
@@ -92,7 +92,7 @@ function localPage(html, filename, req, raw) {
     code=code.replace(/href="(?:\/case#|case\.html#|#)\$\{id\}"/g,'href="'+prefix+'/case/${id}"');
     if(filename==="case.html"){
       code=code.replace('return q.get("id") || "dragon";','return q.get("id") || (location.pathname.match(/\\/case\\/([a-z0-9-]+)\\/?$/)||[])[1] || "dragon";');
-      code=code.replaceAll('|| {};','|| window.__ADEPT_CONTENT__ || {};');
+      code=code.replaceAll('window.AdeptEdit.content()) || {};','window.AdeptEdit.content()) || window.__ADEPT_CONTENT__ || {};');
     }
     if(en){
       for(const [ru,eng] of Object.entries(locale.ui).sort((a,b)=>b[0].length-a[0].length)){
@@ -113,8 +113,8 @@ function localPage(html, filename, req, raw) {
   if(typeof email==="string"&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) $('a[data-edit="cta.meta.email_v"]').attr("href","mailto:"+email);
   if(typeof tg==="string"&&/^@[a-zA-Z0-9_]+$/.test(tg)) $('a[data-edit="cta.meta.tg_v"]').attr("href","https://t.me/"+tg.slice(1));
   const switcher=$("<a>").attr({href:(en?"":"/en")+suffix+"?lang="+(en?"ru":"en"),hreflang:en?"ru":"en","aria-label":en?"Switch to Russian":"English version",class:"language-switch"}).text(en?"RU":"EN");
-  nav.prepend(switcher);
-  $("<style>").text(".header-nav .language-switch{border:1px solid currentColor;border-radius:999px;padding:7px 10px;white-space:nowrap;font-size:11px}html[lang=en] .hero .h-text h1{font-size:clamp(23px,6vw,83px)}").appendTo("head");
+  $(".header").append(switcher);
+  $("<style>").text(" .header .language-switch{display:inline-block;text-decoration:none;border:1px solid currentColor;border-radius:999px;padding:7px 10px;white-space:nowrap;font-size:11px}.header .language-switch{flex-shrink:0}html[lang=en] .hero .h-text h1{font-size:clamp(23px,6vw,83px)}").appendTo("head");
   // Real crawlable links and case copy are included even before JS initializes.
   const ids=publicIds(raw), c=en?localContent(raw):raw;
   if(filename==="index.html"||filename==="portfolio.html"){
@@ -263,7 +263,7 @@ function serveHtml(filename) {
     fs.readFile(path.join(ROOT, filename), "utf8", (err, html) => {
       if (err) return res.status(500).send("read failed");
       const raw = readContent();
-      if (req.params.id && !publicIds(raw).includes(req.params.id)) return res.status(404).send("Project not found");
+      if (req.params.id && ![...BASE_IDS,...Object.keys(raw.customCases || {})].includes(req.params.id)) return res.status(404).send("Project not found");
       const content = isEn(req) ? localContent(raw) : raw;
       // Hero video injection on index.html only
       if (filename === "index.html") {
@@ -295,7 +295,7 @@ function serveHtml(filename) {
         }
       }
       html = applyServerTemplates(html, content);
-      html = localPage(html, filename, req, raw);
+      try { html = localPage(html, filename, req, raw); } catch(e) { console.error("Page render failed",e); return res.status(500).send("Page render failed"); }
       res.set("Content-Language", isEn(req) ? "en" : "ru");
       res.set("Cache-Control", "no-store");
       res.set("Content-Type", "text/html; charset=utf-8");
