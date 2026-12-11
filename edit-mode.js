@@ -88,7 +88,7 @@
   // ---- API ----
   async function fetchContent() {
     try {
-      const r = await fetch(document.documentElement.lang === "en" ? "/en/api/content" : "/api/content", { cache: "no-store" });
+      const r = await fetch("/api/content", { cache: "no-store" });
       const fresh = await r.json();
       // Пустой ответ не считаем ответом: он беднее того, что уже вложил сервер.
       if (fresh && typeof fresh === "object" && Object.keys(fresh).length) content = fresh;
@@ -291,6 +291,83 @@
     });
   }
 
+  // ---- кадрирование фото: [data-crop] внутри [data-edit-img] ----
+  // В режиме редактирования фото тянется мышью/пальцем (сдвиг) и
+  // масштабируется колесом или кнопками +/−. Хранится в <prefix>.crop = {x,y,z}.
+  const cropImgSize = new Map();
+  function cropUrl(el) {
+    const m = /url\(["']?([^"')]+)["']?\)/.exec(el.style.backgroundImage || getComputedStyle(el).backgroundImage || "");
+    return m ? m[1] : "";
+  }
+  function applyCrop(el) {
+    const prefix = el.dataset.editImg; if (!prefix) return;
+    const c = getPath(content, prefix + ".crop") || {};
+    const x = typeof c.x === "number" ? c.x : 50, y = typeof c.y === "number" ? c.y : 50, z = typeof c.z === "number" ? c.z : 1;
+    const url = cropUrl(el);
+    const setSize = (iw, ih) => {
+      const r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
+      // ширина картинки в % от рамки при «cover», затем умножаем на масштаб
+      const cover = Math.max(1, (iw / ih) / (r.width / r.height));
+      el.style.backgroundSize = (cover * z * 100).toFixed(2) + "% auto";
+      el.style.backgroundPosition = x.toFixed(2) + "% " + y.toFixed(2) + "%";
+    };
+    if (!url) return;
+    const known = cropImgSize.get(url);
+    if (known) return setSize(known[0], known[1]);
+    const im = new Image();
+    im.onload = () => { cropImgSize.set(url, [im.naturalWidth, im.naturalHeight]); setSize(im.naturalWidth, im.naturalHeight); };
+    im.src = url;
+  }
+  function applyCrops() { document.querySelectorAll("[data-crop][data-edit-img]").forEach(applyCrop); }
+  function wireCrop() {
+    document.querySelectorAll("[data-crop][data-edit-img]").forEach(el => {
+      if (el.dataset.cropWired === "1") return; el.dataset.cropWired = "1";
+      const prefix = el.dataset.editImg;
+      const get = () => Object.assign({ x: 50, y: 50, z: 1 }, getPath(content, prefix + ".crop") || {});
+      const put = (c) => { setPath(content, prefix + ".crop", c); applyCrop(el); };
+      let saveT = null;
+      const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(() => saveContent(), 500); };
+      let drag = null;
+      el.addEventListener("pointerdown", e => {
+        if (!document.body.classList.contains("edit-mode") || e.target.closest("button")) return;
+        e.preventDefault(); el.setPointerCapture(e.pointerId);
+        drag = { sx: e.clientX, sy: e.clientY, c: get() };
+      });
+      el.addEventListener("pointermove", e => {
+        if (!drag) return;
+        const r = el.getBoundingClientRect();
+        // тянем картинку за палец: движение вправо открывает левую часть
+        const k = 100 / Math.max(0.2, drag.c.z - 1 + 0.6);
+        const x = Math.min(100, Math.max(0, drag.c.x - (e.clientX - drag.sx) / r.width * k));
+        const y = Math.min(100, Math.max(0, drag.c.y - (e.clientY - drag.sy) / r.height * k));
+        put(Object.assign({}, drag.c, { x, y }));
+      });
+      const end = () => { if (drag) { drag = null; saveSoon(); } };
+      el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+      el.addEventListener("wheel", e => {
+        if (!document.body.classList.contains("edit-mode")) return;
+        e.preventDefault();
+        const c = get(); c.z = Math.min(3, Math.max(1, c.z * (e.deltaY < 0 ? 1.06 : 1 / 1.06)));
+        put(c); saveSoon();
+      }, { passive: false });
+      // кнопки масштаба и сброса (видны только в режиме редактирования)
+      const bar = document.createElement("div");
+      bar.className = "crop-ctl";
+      bar.innerHTML = '<button type="button" data-z="out">−</button><button type="button" data-z="in">+</button><button type="button" data-z="reset">Сброс</button><span>тяни фото</span>';
+      bar.addEventListener("click", e => {
+        const b = e.target.closest("button"); if (!b) return;
+        e.preventDefault(); e.stopPropagation();
+        let c = get();
+        if (b.dataset.z === "in") c.z = Math.min(3, c.z * 1.1);
+        if (b.dataset.z === "out") c.z = Math.max(1, c.z / 1.1);
+        if (b.dataset.z === "reset") c = { x: 50, y: 50, z: 1 };
+        put(c); saveSoon();
+      });
+      el.appendChild(bar);
+    });
+  }
+  window.addEventListener("resize", () => applyCrops());
+
   // ---- mobile burger menu ----
   function wireBurger() {
     const burger = document.querySelector(".header-burger");
@@ -341,6 +418,7 @@
 
   // ---- apply overrides to current DOM ----
   function applyOverrides() {
+    setTimeout(() => { wireCrop(); applyCrops(); }, 0);
     applyNavFont();
     applyBrandStyle();
     applyCtaStyle();
@@ -561,7 +639,7 @@
     // grid always shows all entries) and the hide/show action there
     // triggers its own targeted re-render with fresh state.
   }
-  function toggle() { if(document.documentElement.lang === "en"){ location.href = location.pathname.replace(/^\/en(?=\/|$)/,"") + "?lang=ru" + location.hash; return; } return setMode(!body.classList.contains("edit-mode")); }
+  function toggle() { return setMode(!body.classList.contains("edit-mode")); }
 
   // ---- keyboard ----
   window.addEventListener("keydown", e => {
@@ -1348,6 +1426,8 @@
   // ---- public API for dynamic pages (case.html re-renders on hashchange) ----
   window.AdeptEdit = {
     apply: applyOverrides,
+    set: (p, v) => setPath(content, p, v),
+    save: () => saveContent(),
     content: () => content,
     refetch: fetchContent,
     openCaseBuilder: openBuilder,
