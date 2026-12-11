@@ -19,6 +19,7 @@ const express = require("express");
 const fs = require("fs");
 const path = require("path");
 const cheerio = require("cheerio");
+const locale = require("./localization");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -144,7 +145,9 @@ function serveHtml(filename) {
   return (req, res) => {
     fs.readFile(path.join(ROOT, filename), "utf8", (err, html) => {
       if (err) return res.status(500).send("read failed");
-      const content = readContent();
+      const raw = readContent();
+      if (req.params.id && !locale.ids(raw).includes(req.params.id)) return res.status(404).send("Project not found");
+      const content = locale.enRequest(req) ? locale.contentEn(raw) : raw;
       // Hero video injection on index.html only
       if (filename === "index.html" || filename === "index-old.html") {
         const hero = (content && content.hero) || {};
@@ -175,6 +178,9 @@ function serveHtml(filename) {
         }
       }
       html = applyServerTemplates(html, content);
+      try { html = locale.transform(html, filename, req, raw); }
+      catch (e) { console.error("Localized page render failed:", e.message); return res.status(500).send("Page render failed"); }
+      res.set("Content-Language", locale.enRequest(req) ? "en" : "ru");
       res.set("Cache-Control", "no-store");
       res.set("Content-Type", "text/html; charset=utf-8");
       res.send(html);
@@ -182,9 +188,17 @@ function serveHtml(filename) {
   };
 }
 
-app.get("/", serveHtml("index.html"));
-app.get("/case", serveHtml("case.html"));
-app.get("/portfolio", serveHtml("portfolio.html"));
+app.use(locale.languageMiddleware);
+app.get("/", locale.rootLocale, serveHtml("index.html"));
+app.get("/index.html", (req,res)=>res.redirect(301,"/"));
+app.get(["/en","/en/"], serveHtml("index.html"));
+app.get("/en/index.html", (req,res)=>res.redirect(301,"/en/"));
+app.get(["/case","/case.html","/en/case","/en/case.html"], serveHtml("case.html"));
+app.get(["/case/:id","/en/case/:id"], serveHtml("case.html"));
+app.get(["/portfolio","/portfolio.html","/en/portfolio","/en/portfolio.html"], serveHtml("portfolio.html"));
+app.get("/en/api/content", (req,res)=>{res.set("Cache-Control","no-store");res.json(locale.contentEn(readContent()));});
+app.get("/robots.txt", (req,res)=>res.type("text/plain").send("User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /en/api/\nDisallow: /old\nDisallow: /leads\nSitemap: "+locale.SITE+"/sitemap.xml\n"));
+app.get("/sitemap.xml", (req,res)=>res.type("application/xml").send(locale.sitemap(readContent())));
 
 // ---- закрытое превью новой главной ----
 // Пускает только по паролю админки (HTTP Basic, логин любой), не индексируется.
@@ -396,6 +410,8 @@ app.post("/api/check", (req, res) => {
 // ---- uploaded images live in the data dir (so they survive redeploys) ----
 app.use("/uploads", express.static(UPLOADS_DIR, { maxAge: "1d" }));
 
+// Do not expose backend source, locale dictionaries, lead files, or configuration via static root.
+app.use((req,res,next)=>{ if (/^\/(?:server\.js|localization\.js|locale-en(?:-production-home)?\.json|case-defaults\.json|content\.json|leads\.(?:json|jsonl|txt)|package(?:-lock)?\.json|Dockerfile|README\.md|PRODUCTION\.md|tools(?:\/|$)|\.git(?:\/|$))/i.test(req.path)) return res.status(404).send("Not Found"); next(); });
 // ---- static files (must be after /api and /uploads routes) ----
 app.use(express.static(ROOT, {
   extensions: ["html"],
