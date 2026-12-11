@@ -815,7 +815,7 @@ function renderGrid() {
     const _cc = (window.AdeptEdit && window.AdeptEdit.content && window.AdeptEdit.content()) || window.__ADEPT_CONTENT__ || {};
     const hasVimeo = _cc.cases && _cc.cases[id] && _cc.cases[id].vimeo && _cc.cases[id].vimeo.id;
     return `
-      <a class="case${wide}${isHidden ? ' case--hidden' : ''}" href="/case#${id}" data-id="${id}" data-category="${c.category}">
+      <a class="case${wide}${isHidden ? ' case--hidden' : ''}" href="/case/${id}" data-id="${id}" data-category="${c.category}">
         <div class="pic" data-edit-img="cases.${id}"${picStyle}></div>
         <div class="scrim"></div>
         <div class="case-cta">
