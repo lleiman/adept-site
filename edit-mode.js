@@ -88,7 +88,7 @@
   // ---- API ----
   async function fetchContent() {
     try {
-      const r = await fetch("/api/content", { cache: "no-store" });
+      const r = await fetch(document.documentElement.lang === "en" ? "/en/api/content" : "/api/content", { cache: "no-store" });
       const fresh = await r.json();
       // Пустой ответ не считаем ответом: он беднее того, что уже вложил сервер.
       if (fresh && typeof fresh === "object" && Object.keys(fresh).length) content = fresh;
@@ -561,7 +561,7 @@
     // grid always shows all entries) and the hide/show action there
     // triggers its own targeted re-render with fresh state.
   }
-  function toggle() { return setMode(!body.classList.contains("edit-mode")); }
+  function toggle() { if(document.documentElement.lang === "en"){ location.href = location.pathname.replace(/^\/en(?=\/|$)/,"") + "?lang=ru" + location.hash; return; } return setMode(!body.classList.contains("edit-mode")); }
 
   // ---- keyboard ----
   window.addEventListener("keydown", e => {
