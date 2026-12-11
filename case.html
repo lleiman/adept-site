@@ -1349,14 +1349,14 @@ function getCaseId() {
     }
   }
   const q = new URLSearchParams(location.search);
-  return q.get("id") || "dragon";
+  return q.get("id") || (location.pathname.match(/\/case\/([a-z0-9-]+)\/?$/)||[])[1] || "dragon";
 }
 
 // Build merged case + details maps that include customCases (created via
 // the in-page constructor at Cmd+B → «+ Кейс»). Custom entries get a top-level
 // shape identical to CASES, with their long-form payload nested under .details.
 function getAllCases() {
-  const overrides = (window.AdeptEdit && window.AdeptEdit.content && window.AdeptEdit.content()) || {};
+  const overrides = (window.AdeptEdit && window.AdeptEdit.content && window.AdeptEdit.content()) || window.__ADEPT_CONTENT__ || {};
   const custom = overrides.customCases || {};
   const out = Object.assign({}, CASES);
   for (const id of Object.keys(custom)) {
@@ -1369,10 +1369,11 @@ function getAllCases() {
       img:     cc.img     != null ? cc.img     : (out[id] && out[id].img)     || "",
     });
   }
+  for (const id of Object.keys(out)) { const ov = overrides.cases?.[id]; if (ov) out[id] = { ...out[id], ...ov }; }
   return out;
 }
 function getAllDetails() {
-  const overrides = (window.AdeptEdit && window.AdeptEdit.content && window.AdeptEdit.content()) || {};
+  const overrides = (window.AdeptEdit && window.AdeptEdit.content && window.AdeptEdit.content()) || window.__ADEPT_CONTENT__ || {};
   const custom = overrides.customCases || {};
   const out = Object.assign({}, DETAILS);
   for (const id of Object.keys(custom)) {
@@ -1393,9 +1394,10 @@ function findCase(id) {
   if (!base) return null;
   const detail = allDetails[id] || {};
   // Merge in any server-side overrides (cases.<id>.* + details.<id>.*)
-  const overrides = (window.AdeptEdit && window.AdeptEdit.content && window.AdeptEdit.content()) || {};
+  const overrides = (window.AdeptEdit && window.AdeptEdit.content && window.AdeptEdit.content()) || window.__ADEPT_CONTENT__ || {};
   const caseOv = (overrides.cases && overrides.cases[id]) || {};
   const detailOv = (overrides.details && overrides.details[id]) || {};
+  if (document.documentElement.lang === "en") return { id, ...base, ...detail, ...caseOv, ...detailOv };
   return deepMerge({ id, ...base, ...detail }, { ...caseOv, ...detailOv });
 }
 
@@ -1587,7 +1589,7 @@ function renderCase(data) {
       ? ` style="background-image: url('${c.img}'); filter: saturate(0.55) contrast(1.05) hue-rotate(${c.hueShift}deg);"`
       : "";
     return `
-      <a class="cd-next-card" href="#${id}">
+      <a class="cd-next-card" href="/case/${id}">
         <div class="pic" data-edit-img="cases.${id}"${picStyle}></div>
         <div class="scrim"></div>
         <div class="label">
@@ -1665,6 +1667,8 @@ function renderCase(data) {
 
 function update() {
   const id = getCaseId();
+  const switcher = document.querySelector(".language-switch");
+  if (switcher && /^[a-z0-9-]+$/.test(id)) { const en = document.documentElement.lang === "en"; switcher.href = (en ? "" : "/en") + "/case/" + id + "?lang=" + (en ? "ru" : "en"); }
   let data = null;
   try {
     data = findCase(id);
