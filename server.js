@@ -20,124 +20,6 @@ const fs = require("fs");
 const path = require("path");
 const cheerio = require("cheerio");
 
-
-const locale = require("./locale-en.json");
-const SITE = "https://adept.vision";
-const BASE_IDS = ["dragon","vk","sberzvuk","tutu","garret","diksi","rosatom","bankusa","gigachat","sberkosmos","spa","kurs","music","asmr","fashion","avatars","miratorg","vtb","tbankkhl"];
-const isEn = req => /^\/en(?:\/|$)/.test(req.path);
-const publicIds = c => [...new Set([...BASE_IDS,...Object.keys(c.customCases || {})])].filter(id => /^[a-z0-9-]+$/.test(id) && !(c.ui?.hiddenCases || []).includes(id));
-const translate = value => typeof value === "string" ? (locale.ui[value.trim()] || value) : value;
-function localContent(raw) {
-  const c = JSON.parse(JSON.stringify(raw));
-  function walk(o) { if (!o || typeof o !== "object") return; for (const k of Object.keys(o)) { if (typeof o[k] === "string") o[k] = translate(o[k]); else walk(o[k]); } }
-  walk(c);
-  c.cases ||= {}; c.details ||= {};
-  for (const [id,a] of Object.entries(locale.cases)) {
-    const [title,brand,eyebrow,lead,desc,stats] = a;
-    c.cases[id] = {...c.cases[id],title,brand,eyebrow};
-    const d = c.details[id] ||= {};
-    d.client = brand; d.lead = lead; d.description = desc.split("\n");
-    const labels=stats.split("|");
-    const oldStats = d.stats || c.customCases?.[id]?.details?.stats || [];
-    d.stats = labels.map((l,i)=>({...(oldStats[i]||{}),l,...(oldStats[i]?.n!=null?{n:translate(oldStats[i].n)}:{})}));
-    if (id==="tutu" && d.stats[1]) d.stats[1].n="Photoshop";
-    if (c.customCases?.[id]) {
-      const cc=c.customCases[id]; Object.assign(cc,{title,brand,eyebrow});
-      if(cc.details) Object.assign(cc.details,{client:brand,lead,description:d.description});
-    }
-  }
-  return c;
-}
-function pageMeta(filename, id, en, c) {
-  const a=locale.cases[id], ov=c.cases?.[id] || c.customCases?.[id] || {}, d=c.details?.[id] || c.customCases?.[id]?.details || {};
-  let title,description;
-  if(filename==="case.html" && id){
-    title=(en ? a?.[0] : null) || ov.title || a?.[0] || id;
-    description=(en ? a?.[3] : null) || d.lead || (en ? "AI and CGI production case study by ADEPT." : "Кейс студии AI и CGI-продакшна ADEPT.");
-    title += " | ADEPT";
-  } else if(filename==="portfolio.html"){
-    title=en?"AI Video & CGI Portfolio | ADEPT":"Портфолио AI и CGI-продакшна | ADEPT";
-    description=en?"Explore ADEPT’s AI films, advertising, VFX, motion design and immersive screen content.":"Кейсы ADEPT: AI-видео, реклама, VFX, моушн-дизайн и контент для экранов.";
-  } else {
-    title=en?"ADEPT | AI Video Production & CGI Studio":"ADEPT | Студия AI-видео и CGI-продакшна";
-    description=en?"Creative AI video production, CGI, VFX, commercials and immersive screen content for brands.":"AI-видео, CGI, VFX и рекламный продакшн для брендов. Визуальные концепции и контент для экранов.";
-  }
-  return {title,description:String(description).replace(/<[^>]*>/g,"").slice(0,280)};
-}
-function localPage(html, filename, req, raw) {
-  const en=isEn(req), id=req.params.id, suffix=filename==="portfolio.html"?"/portfolio":filename==="case.html"&&id?"/case/"+id:"/";
-  const prefix=en?"/en":"", url=SITE+prefix+suffix;
-  const $=cheerio.load(html);
-  $("html").attr("lang",en?"en":"ru");
-  const meta=pageMeta(filename,id,en,raw);
-  $("title").text(meta.title);
-  function setMeta(key,value,attr="name"){const q=$("meta["+attr+'="'+key+'"]'); if(q.length)q.attr("content",value);else $("<meta>").attr(attr,key).attr("content",value).appendTo("head");}
-  setMeta("description",meta.description);setMeta("og:title",meta.title,"property");setMeta("og:description",meta.description,"property");setMeta("og:url",url,"property");setMeta("og:locale",en?"en_US":"ru_RU","property");setMeta("og:locale:alternate",en?"ru_RU":"en_US","property");setMeta("twitter:title",meta.title);setMeta("twitter:description",meta.description);
-  $("link[rel=canonical],link[hreflang]").remove();
-  $("<link>").attr({rel:"canonical",href:url}).appendTo("head");
-  for(const [lang,p] of [["ru",""],["en","/en"],["x-default",""]]) $("<link>").attr({rel:"alternate",hreflang:lang,href:SITE+p+suffix}).appendTo("head");
-  if(filename==="case.html"&&(!id||(raw.ui?.hiddenCases||[]).includes(id))) setMeta("robots","noindex,follow");
-  const nav=$(".header-nav");
-  if(en){
-    $("body").find("*").each((_,el)=>{
-      if(["script","style"].includes(el.name))return;
-      for(const child of el.children||[]) if(child.type==="text" && child.data.trim()){const v=translate(child.data);if(v!==child.data)child.data=v;}
-      for(const attr of ["aria-label","placeholder","title"]) if($(el).attr(attr))$(el).attr(attr,translate($(el).attr(attr)));
-    });
-    $("a[href]").each((_,el)=>{let h=$(el).attr("href");if(/^\/(?:$|#|portfolio(?:$|[?#])|case(?:$|[/?#]))/.test(h))$(el).attr("href","/en"+h);});
-  }
-  $("script:not([src])").each((_,el)=>{
-    let code=$(el).html()||"";
-    if(!code || code.includes("window.__ADEPT_CONTENT__") && code.startsWith("window.__ADEPT_CONTENT__="))return;
-    code=code.replace(/href="(?:\/case#|case\.html#|#)\$\{id\}"/g,'href="'+prefix+'/case/${id}"');
-    if(filename==="case.html"){
-      code=code.replace('return q.get("id") || "dragon";','return q.get("id") || (location.pathname.match(/\\/case\\/([a-z0-9-]+)\\/?$/)||[])[1] || "dragon";');
-      code=code.replaceAll('window.AdeptEdit.content()) || {};','window.AdeptEdit.content()) || window.__ADEPT_CONTENT__ || {};');
-    }
-    if(en){
-      for(const [ru,eng] of Object.entries(locale.ui).sort((a,b)=>b[0].length-a[0].length)){
-        // Only replace complete literal values or markup text, not arbitrary substrings of JavaScript.
-        code=code.split('"'+ru+'"').join(JSON.stringify(eng));
-        code=code.split('>'+ru+'<').join('>'+eng+'<');
-      }
-      code=code.replaceAll('href="/"','href="/en/"');
-    }
-    if (code.includes('btn.textContent = "Отправлено"') || code.includes('btn.textContent = "Sent"')) {
-      code=code.replace(/btn\.textContent = "(?:Отправлено|Sent)";[\s\S]*?\}, 4000\);/, 'if (!name || !contact) return; const email = '+JSON.stringify(raw.cta?.meta?.email_v || "hi@adept.studio")+'; location.href = "mailto:"+email+"?subject="+encodeURIComponent("ADEPT project inquiry")+"&body="+encodeURIComponent("Name / Brand: "+name+"\\nContact: "+contact);');
-    }
-    $(el).text(code);
-  });
-  $("#f-name,#f-contact").attr("required","required");
-  $("#form-btn-text").text(en?"Open email":"Написать на почту");
-  const email=raw.cta?.meta?.email_v, tg=raw.cta?.meta?.tg_v;
-  if(typeof email==="string"&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) $('a[data-edit="cta.meta.email_v"]').attr("href","mailto:"+email);
-  if(typeof tg==="string"&&/^@[a-zA-Z0-9_]+$/.test(tg)) $('a[data-edit="cta.meta.tg_v"]').attr("href","https://t.me/"+tg.slice(1));
-  const switcher=$("<a>").attr({href:(en?"":"/en")+suffix+"?lang="+(en?"ru":"en"),hreflang:en?"ru":"en","aria-label":en?"Switch to Russian":"English version",class:"language-switch"}).text(en?"RU":"EN");
-  $(".header").append(switcher);
-  $("<style>").text(" .header .language-switch{display:inline-block;text-decoration:none;border:1px solid currentColor;border-radius:999px;padding:7px 10px;white-space:nowrap;font-size:11px}.header .language-switch{flex-shrink:0}html[lang=en] .hero .h-text h1{font-size:clamp(23px,6vw,83px)}").appendTo("head");
-  // Real crawlable links and case copy are included even before JS initializes.
-  const ids=publicIds(raw), c=en?localContent(raw):raw;
-  if(filename==="index.html"||filename==="portfolio.html"){
-    const order=[...new Set([...(raw.ui?.order||[]),...ids])].filter(x=>ids.includes(x));
-    const root=$(filename==="index.html"?"#cases":"#pf-grid");
-    const links=$("<div>").attr("class","seo-project-links");
-    for(const key of order.slice(0,filename==="index.html"?7:undefined)){
-      const title=c.cases?.[key]?.title || c.customCases?.[key]?.title || locale.cases[key]?.[0] || key;
-      links.append($("<a>").attr("href",prefix+"/case/"+key).text(title)).append(" · ");
-    }
-    root.append(links);
-  }
-  if(filename==="case.html"&&id){
-    const d=c.details?.[id]||{}, custom=c.customCases?.[id]?.details||{};
-    const article=$("<article>").append($("<h1>").text(meta.title.replace(/ \| ADEPT$/,""))).append($("<p>").text(d.lead||custom.lead||meta.description));
-    for(const p of d.description||custom.description||[])if(p)article.append($("<p>").text(p));
-    $("#case-root").append(article);
-  }
-  const schema={ "@context":"https://schema.org","@type":filename==="case.html"&&id?"CreativeWork":"WebPage",name:meta.title,description:meta.description,url,inLanguage:en?"en":"ru",publisher:{"@type":"Organization",name:"ADEPT",url:SITE}};
-  $("<script>").attr("type","application/ld+json").text(JSON.stringify(schema).replace(/</g,"\\u003c")).appendTo("head");
-  return $.html();
-}
-
 const app = express();
 const PORT = process.env.PORT || 3000;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "ADEPT";
@@ -262,11 +144,9 @@ function serveHtml(filename) {
   return (req, res) => {
     fs.readFile(path.join(ROOT, filename), "utf8", (err, html) => {
       if (err) return res.status(500).send("read failed");
-      const raw = readContent();
-      if (req.params.id && ![...BASE_IDS,...Object.keys(raw.customCases || {})].includes(req.params.id)) return res.status(404).send("Project not found");
-      const content = isEn(req) ? localContent(raw) : raw;
+      const content = readContent();
       // Hero video injection on index.html only
-      if (filename === "index.html") {
+      if (filename === "index.html" || filename === "index-old.html") {
         const hero = (content && content.hero) || {};
         const heroVimeo = hero.vimeo;
         // Still frame under the video: author's own picture first, then the
@@ -295,8 +175,6 @@ function serveHtml(filename) {
         }
       }
       html = applyServerTemplates(html, content);
-      try { html = localPage(html, filename, req, raw); } catch(e) { console.error("Page render failed",e); return res.status(500).send("Page render failed"); }
-      res.set("Content-Language", isEn(req) ? "en" : "ru");
       res.set("Cache-Control", "no-store");
       res.set("Content-Type", "text/html; charset=utf-8");
       res.send(html);
@@ -304,35 +182,27 @@ function serveHtml(filename) {
   };
 }
 
+app.get("/", serveHtml("index.html"));
+app.get("/case", serveHtml("case.html"));
+app.get("/portfolio", serveHtml("portfolio.html"));
 
-app.use((req,res,next)=>{
-  if(req.query.lang==="ru"||req.query.lang==="en"){
-    res.cookie("adept_lang",req.query.lang,{maxAge:31536000000,sameSite:"lax",secure:true,httpOnly:true});
-    const q=new URLSearchParams(req.query);q.delete("lang");return res.redirect(302,req.path+(q.size?"?"+q:""));
-  }
-  next();
-});
-app.get("/",(req,res,next)=>{
-  const cookie=(req.headers.cookie||"").match(/(?:^|;\s*)adept_lang=(ru|en)(?:;|$)/)?.[1];
-  const country=String(req.headers["cf-ipcountry"]||req.headers["x-vercel-ip-country"]||req.headers["x-country-code"]||"").toUpperCase();
-  const lang=String(req.headers["accept-language"]||"").split(",")[0];
-  const bot=/bot|crawl|spider|slurp/i.test(req.headers["user-agent"]||"");
-  res.set("Cache-Control","no-store");res.vary("Cookie");res.vary("Accept-Language");
-  if(!bot && (cookie ? cookie==="en" : /^[A-Z]{2}$/.test(country)&&country!=="XX"&&country!=="ZZ" ? country!=="RU" : !!lang&&!/^ru(?:-|$)/i.test(lang)))return res.redirect(302,"/en/");
-  next();
-},serveHtml("index.html"));
-app.get(["/en","/en/"],serveHtml("index.html"));
-app.get(["/case","/case.html","/en/case","/en/case.html"],serveHtml("case.html"));
-app.get(["/case/:id","/en/case/:id"],serveHtml("case.html"));
-app.get(["/portfolio","/portfolio.html","/en/portfolio","/en/portfolio.html"],serveHtml("portfolio.html"));
-app.get("/robots.txt",(req,res)=>res.type("text/plain").send("User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: "+SITE+"/sitemap.xml\n"));
-app.get("/sitemap.xml",(req,res)=>{
- const paths=["/","/portfolio",...publicIds(readContent()).map(id=>"/case/"+id)];
- const xml=paths.flatMap(p=>["","/en"].map(pre=>"<url><loc>"+SITE+pre+p+"</loc>"+[["ru",""],["en","/en"],["x-default",""]].map(([l,x])=>'<xhtml:link rel="alternate" hreflang="'+l+'" href="'+SITE+x+p+'"/>').join("")+"</url>")).join("");
- res.type("application/xml").send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'+xml+"</urlset>");
-});
-app.get("/en/api/content",(req,res)=>{res.set("Cache-Control","no-store");res.json(localContent(readContent()));});
-
+// ---- закрытое превью новой главной ----
+// Пускает только по паролю админки (HTTP Basic, логин любой), не индексируется.
+// Прямой путь к файлу закрыт, иначе static отдал бы его без пароля.
+function previewAuth(req, res, next) {
+  const h = req.headers.authorization || "";
+  const pw = h.startsWith("Basic ")
+    ? Buffer.from(h.slice(6), "base64").toString("utf8").split(":").slice(1).join(":")
+    : "";
+  res.set("X-Robots-Tag", "noindex, nofollow");
+  if (pw === ADMIN_PASSWORD) return next();
+  res.set("WWW-Authenticate", 'Basic realm="ADEPT preview", charset="UTF-8"');
+  res.status(401).send("Нужен пароль");
+}
+// Превью стало главной 01.12.2026. Старая главная — под паролем на /old (для отката).
+app.get("/preview", (req, res) => res.redirect(301, "/"));
+app.get("/old", previewAuth, serveHtml("index-old.html"));
+app.get(["/preview.html", "/index-old.html"], (req, res) => res.status(404).send("Not Found"));
 
 // ---- content API ----
 function readContent() {
@@ -474,6 +344,47 @@ app.post("/api/upload", (req, res) => {
     fs.writeFileSync(path.join(UPLOADS_DIR, name), buf);
     res.json({ url: `/uploads/${name}` });
   } catch (e) { console.error(e); res.status(500).json({ error: "write failed" }); }
+});
+
+// ---- заявки с формы ----
+// Каждая заявка дописывается строкой в DATA_DIR/leads.jsonl (на томе, переживает
+// деплои). Если заданы TG_BOT_TOKEN и TG_CHAT_ID — дублируется в Telegram.
+// Список заявок: /leads под паролем админки.
+const LEADS_FILE = path.join(DATA_DIR, "leads.jsonl");
+const leadHits = new Map();
+app.post("/api/lead", async (req, res) => {
+  const b = req.body || {};
+  const clip = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
+  const lead = { at: new Date().toISOString(), name: clip(b.name, 200), contact: clip(b.contact, 200), page: clip(b.page, 200) };
+  if (b.website) return res.json({ ok: true });            // honeypot: боты заполняют скрытое поле
+  if (!lead.name && !lead.contact) return res.status(400).json({ error: "empty" });
+  const ip = req.headers["x-forwarded-for"] || req.ip || "";
+  const now = Date.now(), last = leadHits.get(ip) || [];
+  const recent = last.filter(t => now - t < 10 * 60 * 1000);
+  if (recent.length >= 5) return res.status(429).json({ error: "rate" });
+  leadHits.set(ip, [...recent, now]);
+  try { fs.appendFileSync(LEADS_FILE, JSON.stringify(lead) + "\n"); }
+  catch (e) { console.error("lead save failed:", e.message); return res.status(500).json({ error: "save" }); }
+  console.log("ADEPT lead:", JSON.stringify(lead));
+  const tok = process.env.TG_BOT_TOKEN, chat = process.env.TG_CHAT_ID;
+  if (tok && chat) {
+    const text = `Заявка с сайта\nИмя / бренд: ${lead.name || "—"}\nКонтакт: ${lead.contact || "—"}\nСтраница: ${lead.page || "/"}`;
+    fetch(`https://api.telegram.org/bot${tok}/sendMessage`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chat, text })
+    }).catch(e => console.error("lead tg failed:", e.message));
+  }
+  res.json({ ok: true });
+});
+app.get("/leads", previewAuth, (req, res) => {
+  let rows = [];
+  try { rows = fs.readFileSync(LEADS_FILE, "utf8").trim().split("\n").filter(Boolean).map(l => JSON.parse(l)).reverse(); } catch {}
+  const esc = v => String(v || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  res.set("Cache-Control", "no-store");
+  res.send(`<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Заявки — ADEPT</title>
+<style>body{font:15px/1.5 -apple-system,system-ui,sans-serif;margin:40px;color:#0b0b08}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:10px 12px;text-align:left;vertical-align:top}th{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:#6e6a59}</style>
+<h1>Заявки с сайта (${rows.length})</h1><table><tr><th>Когда (UTC)</th><th>Имя / бренд</th><th>Контакт</th><th>Страница</th></tr>
+${rows.map(r => `<tr><td>${esc(r.at.replace("T", " ").slice(0, 16))}</td><td>${esc(r.name)}</td><td>${esc(r.contact)}</td><td>${esc(r.page)}</td></tr>`).join("")}</table>`);
 });
 
 // ---- password sanity check (no leak) ----
