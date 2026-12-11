@@ -513,10 +513,10 @@
         <a href="/portfolio" class="active">Портфолио</a>
         <a href="/#contact">Связаться</a>
       
-      <button class="header-burger" aria-label="Меню" type="button">
-        <span></span><span></span><span></span>
-      </button>
     </nav>
+    <button class="header-burger" aria-label="Меню" type="button">
+      <span></span><span></span><span></span>
+    </button>
     </header>
 
     <nav class="page-nav">
@@ -558,6 +558,7 @@
         </div>
 
         <form class="form" id="contact-form">
+          <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" />
           <div class="row">
             <div class="field">
               <label for="f-name" data-edit="cta.form.label_name">Имя / Бренд</label>
@@ -577,7 +578,7 @@
                 </svg>
               </span>
             </button>
-            <a class="btn-tg" href="https://t.me/leimanleo" data-edit-href="cta.form.tg_url" target="_blank" rel="noopener noreferrer">
+            <a class="btn-tg" href="https://t.me/soldatov_dm" data-edit-href="cta.form.tg_url" target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
               </svg>
@@ -587,8 +588,8 @@
           </div>
         </form>
         <div class="meta">
-          <div class="row"><span class="k" data-edit="cta.meta.tg_k">Telegram</span><span class="v"><a href="https://t.me/aiadepts" data-edit="cta.meta.tg_v">@aiadepts</a></span></div>
-          <div class="row"><span class="k" data-edit="cta.meta.email_k">E-mail</span><span class="v"><a href="mailto:hi@adept.studio" data-edit="cta.meta.email_v">hi@adept.studio</a></span></div>
+          <div class="row"><span class="k" data-edit="cta.meta.tg_k">Telegram</span><span class="v"><a href="https://t.me/soldatov_dm" target="_blank" rel="noopener noreferrer" data-edit="cta.meta.tg_v">@soldatov_dm</a></span></div>
+          <div class="row"><span class="k" data-edit="cta.meta.email_k">E-mail</span><span class="v"><a href="mailto:ds@adept.vision" data-edit="cta.meta.email_v">ds@adept.vision</a></span></div>
         </div>
       </div>
     </section>
@@ -702,6 +703,7 @@ const CASES = {
   miratorg:   { eyebrow: "AI-VIDEO · МИРАТОРГ",        title: "Мираторг — тендер-ролик",        brand: "Мираторг",    category: "video",        hueShift: 90,  img: "" },
   vtb:        { eyebrow: "TENDER · ВТБ",               title: "ВТБ — тендерный ролик",          brand: "ВТБ",         category: "tender",       hueShift: 220, img: "" },
   tbankkhl:   { eyebrow: "AI + VFX · Т-БАНК × КХЛ",         title: "Т-Банк × КХЛ — спот",            brand: "Т-Банк",      category: "video",        hueShift: 0,   img: "/uploads/tbank-khl-poster.jpg" },
+  acoola:     { eyebrow: "AI + VFX · ACOOLA",         title: "Acoola — зима в горах",            brand: "Acoola",      category: "video",        hueShift: 0,   img: "/uploads/acoola-poster.jpg" },
 };
 
 // Same default order as index.html. Can be overridden by content.ui.order
@@ -709,7 +711,7 @@ const CASES = {
 const DEFAULT_ORDER = [
   "dragon", "vk", "sberzvuk", "tutu", "garret", "diksi", "rosatom",
   "bankusa", "gigachat", "sberkosmos", "spa", "kurs", "music",
-  "asmr", "fashion", "avatars", "miratorg", "vtb", "tbankkhl"
+  "asmr", "fashion", "avatars", "miratorg", "vtb", "tbankkhl", "acoola"
 ];
 
 // Merge hardcoded CASES with content.customCases (from the case constructor)
@@ -895,17 +897,40 @@ window.addEventListener("adept-content-loaded", () => { renderFilters(); renderG
   const form = $("#contact-form");
   const hint = $("#form-hint");
   const btn = $("#form-btn-text");
-  form.addEventListener("submit", (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = $("#f-name").value.trim();
     const contact = $("#f-contact").value.trim();
     if (!name && !contact) return;
-    btn.textContent = "Отправлено";
-    if (hint) { hint.textContent = "Принято. Свяжемся в течение рабочего дня."; hint.hidden = false; }
+    const hp = form.querySelector('input[name="website"]');
+    btn.textContent = "Отправляю…";
+    let ok = false;
+    try {
+      const r = await fetch("/api/lead", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, contact, page: location.pathname + location.hash, website: hp ? hp.value : "" })
+      });
+      ok = r.ok;
+    } catch (_) {}
+    if (ok) {
+      btn.textContent = "Отправлено";
+      if (hint) { hint.textContent = "Заявка у нас. Ответим в течение рабочего дня."; hint.hidden = false; }
+      form.reset();
+    } else {
+      // Сервер не ответил — не делаем вид, что всё ушло: открываем письмо.
+      btn.textContent = "Отправить";
+      if (hint) { hint.textContent = "Не получилось отправить — открываем письмо на ds@adept.vision."; hint.hidden = false; }
+      const body = encodeURIComponent(`Имя / бренд: ${name}
+Контакт: ${contact}
+
+Задача:
+`);
+      location.href = `mailto:ds@adept.vision?subject=${encodeURIComponent("Заявка с сайта ADEPT")}&body=${body}`;
+    }
     setTimeout(() => {
       btn.textContent = "Отправить";
       if (hint) { hint.hidden = true; hint.textContent = ""; }
-    }, 4000);
+    }, 6000);
   });
 })();
 </script>
