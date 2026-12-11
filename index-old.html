@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ADEPT — AI + CG для брендов</title>
+  <meta name="description" content="AI + CG для брендов. Ускоряем классический продакшн и оптимизируем бюджеты до 50% за счёт AI-пайплайнов." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="alternate icon" type="image/png" href="/favicon.png" />
+  <!-- Open Graph — text-only social preview (Telegram pulls /favicon.svg as the icon) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ADEPT" />
+  <meta property="og:title" content="ADEPT — AI Production Studio" />
+  <meta property="og:description" content="AI + CG для брендов. Ускоряем классический продакшн и оптимизируем бюджеты брендов до 50% за счёт AI-пайплайнов. Полная юридическая чистота AI-контента." />
+  <meta property="og:url" content="https://adept.vision/" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="ADEPT — AI Production Studio" />
+  <meta name="twitter:description" content="AI + CG для брендов. Ускоряем продакшн и оптимизируем бюджеты до 50%." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://player.vimeo.com" />
+  <link rel="preconnect" href="https://i.vimeocdn.com" />
+  <link rel="preconnect" href="https://f.vimeocdn.com" />
+  <link rel="dns-prefetch" href="https://vimeo.com" />
+  <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800;900&family=Onest:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" />
+  <script src="https://player.vimeo.com/api/player.js" defer></script>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-2: #f5f3ec;
+      --ink: #0b0b08;
+      --ink-2: #2a2a22;
+      --muted: #6e6a59;
+      --line: rgba(11, 11, 8, 0.12);
+      --lime: #cfe430;
+      --lime-2: #b6c821;
+      --card-radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Onest", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    body { overflow-x: hidden; position: relative; }
+    a { color: inherit; }
+    img { display: block; max-width: 100%; }
+
+    .shell {
+      position: relative;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 36px 80px;
+      z-index: 2;
+    }
+    @media (max-width: 720px) {
+      .shell { padding: 18px 16px 60px; }
+    }
+
+    .eyebrow {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--lime);
+    }
+    .dot-sep {
+      display: inline-block;
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.55;
+      vertical-align: middle;
+      margin: 0 14px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 0;
+      background: var(--lime);
+      color: var(--ink);
+      font: 600 16px/1 "Onest", sans-serif;
+      letter-spacing: -0.005em;
+      padding: 22px 28px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      transition: transform .18s ease, background .18s ease;
+      box-shadow: 0 1px 0 rgba(255,255,255,.5) inset, 0 8px 24px -10px rgba(207,228,48,.6);
+    }
+    .btn:hover { background: #d8ed3d; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn .arr { display: inline-flex; width: 20px; height: 20px; align-items: center; justify-content: center; }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 22px;
+      position: relative;
+    }
+    /* (legacy .header .logo width rule removed — text logo sizes itself) */
+
+    /* header nav (replaces the old brand ticker) */
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    .header-nav a {
+      font: 500 14px/1 "Unbounded", "Onest", sans-serif;
+      color: var(--ink);
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      transition: opacity .2s ease, font-weight .2s ease;
+    }
+    .header-nav a:hover { opacity: 0.6; }
+    .header-nav a.active { font-weight: 700; }
+    @media (max-width: 720px) {
+      .header { flex-wrap: wrap; }
+      .header-nav { gap: 14px; flex-wrap: wrap; }
+      .header-nav a { font-size: 12px; }
+    }
+
+    /* brands strip — static, between hero and tagline */
+    .brands {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      margin: 36px auto 8px;
+      flex-wrap: wrap;
+    }
+    .brands .label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .brands .list {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .brands .list span {
+      font-family: "Unbounded", "Onest", sans-serif;
+      font-weight: 500;
+      font-size: 14px;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+      position: relative;
+    }
+    .brands .list span + span::before {
+      content: "·";
+      position: absolute;
+      left: -14px;
+      color: var(--muted);
+      opacity: 0.5;
+    }
+    @media (max-width: 720px) {
+      .brands .list span { font-size: 12px; }
+      .brands { gap: 14px; margin: 24px auto 4px; }
+    }
+
+    .hero {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #0b0b08;
+      /* Lock geometry to 16:9 so the iframe never gets letterboxed.
+         aspect-ratio computes height from width at first paint, so the
+         box reaches its final dimensions before the iframe finishes
+         booting — the centered .h-text sits in place from t=0. */
+      aspect-ratio: 16 / 9;
+      isolation: isolate;
+      /* `contain` keeps descendant changes (iframe load, font swap)
+         from triggering layout work on the parent — kills the late
+         «jump» of the h1 on slow connections. */
+      contain: layout paint;
+      /* same 1px ink outline as case cards */
+      box-shadow: 0 0 0 1px var(--ink);
+    }
+    .hero .pic {
+      position: absolute; inset: 0; z-index: 0;
+      background-size: cover; background-position: center;
+    }
+    .hero .scrim {
+      position: absolute; inset: 0; z-index: 1;
+      background:
+        linear-gradient(90deg,
+          rgba(0,0,0, calc(var(--scrim-hero, 0.45) * 1.22)) 0%,
+          rgba(0,0,0, calc(var(--scrim-hero, 0.45) * 0.55)) 40%,
+          rgba(0,0,0, 0) 70%),
+        linear-gradient(180deg,
+          rgba(0,0,0, calc(var(--scrim-hero, 0.45) * 0.33)) 0%,
+          rgba(0,0,0, var(--scrim-hero, 0.45)) 100%);
+    }
+    .hero .h-text {
+      position: absolute;
+      z-index: 3;
+      left: 56px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #fff;
+      max-width: 60%;
+    }
+    .hero .h-text h1 {
+      font-family: "Unbounded", "Onest", sans-serif;
+      /* lower min + faster scaling so mobile reads proportional to desktop */
+      font-size: clamp(24px, 7vw, 96px);
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.02em;
+      line-height: 0.95;
+      text-shadow: 0 2px 24px rgba(0,0,0,.35);
+    }
+    .hero .h-text .h-sub {
+      display: inline-block;
+      margin: 24px 0 0;
+      padding: 11px 18px;
+      background: rgba(11, 11, 8, 0.42);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: "Onest", ui-sans-serif, sans-serif;
+      font-size: clamp(14px, 1.55vw, 19px);
+      font-weight: 500;
+      line-height: 1.4;
+      color: #fff;
+      letter-spacing: -0.005em;
+      max-width: 600px;
+    }
+    @media (max-width: 720px) {
+      .hero .h-text .h-sub {
+        padding: 9px 14px;
+        font-size: 13px;
+        max-width: 92%;
+        margin-top: 14px;
+      }
+    }
+    .hero .h-corner {
+      position: absolute; z-index: 4;
+      width: 34px; height: 34px;
+      border-top: 3px solid var(--lime);
+      border-left: 3px solid var(--lime);
+      top: 44px; left: 44px;
+    }
+    /* Обёртка первого экрана. Нужна только затем, чтобы кнопка считала
+       свои absolute-координаты от той же рамки, что и сам экран, но при
+       этом не обрезалась его overflow:hidden и могла выйти в поток. */
+    .hero-wrap { position: relative; }
+    /* «Смотреть Шоурил 2026» — floating CTA bottom-right of hero */
+    .showreel-cta {
+      position: absolute;
+      bottom: 36px; right: 36px;
+      z-index: 5;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 22px 14px 14px;
+      background: var(--lime);
+      color: var(--ink);
+      border: 0;
+      border-radius: 999px;
+      font: 600 15px/1 "Onest", sans-serif;
+      cursor: pointer;
+      box-shadow: 0 16px 36px -10px rgba(207, 228, 48, .55), 0 0 0 1px rgba(11, 11, 8, .12);
+      transition: transform .18s ease, box-shadow .18s ease, background .15s;
+    }
+    .showreel-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 22px 48px -10px rgba(207, 228, 48, .75), 0 0 0 1px rgba(11, 11, 8, .18);
+    }
+    .showreel-cta .play {
+      display: inline-flex;
+      align-items: center; justify-content: center;
+      width: 26px; height: 26px;
+      background: var(--ink);
+      color: var(--lime);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .showreel-cta .play svg {
+      width: 10px;
+      height: 10px;
+      margin-left: 1px;
+      display: block;
+    }
+    @media (max-width: 720px) {
+      /* В углу экрана кнопке тесно: при 16:9 он тут ~190 px высотой, и она
+         перекрывала подзаголовок. Ставим её под экран во всю ширину — заодно
+         получается крупная цель для пальца и возвращается год, который
+         в тесной пилюле приходилось прятать. */
+      .showreel-cta {
+        position: static;
+        width: 100%;
+        margin-top: 10px;
+        justify-content: center;
+        padding: 15px 20px;
+        font-size: 14px;
+        gap: 10px;
+        box-shadow: 0 12px 26px -14px rgba(207, 228, 48, .6), 0 0 0 1px rgba(11, 11, 8, .12);
+      }
+      .showreel-cta:hover { transform: none; }
+      /* play badge stays full-size on mobile per user request */
+    }
+    /* Showreel lightbox modal */
+    .showreel-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    .showreel-modal[hidden] { display: none; }
+    .showreel-backdrop {
+      position: absolute; inset: 0;
+      background: rgba(11, 11, 8, .92);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+    }
+    .showreel-frame {
+      position: relative;
+      width: min(96vw, 1280px);
+      max-height: 88vh;
+    }
+    .showreel-video {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: #000;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 40px 80px -20px rgba(0, 0, 0, .6);
+    }
+    .showreel-video iframe,
+    .showreel-video video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .showreel-video video { object-fit: contain; background: #000; }
+    .showreel-close {
+      position: absolute;
+      top: -48px;
+      right: 0;
+      width: 40px; height: 40px;
+      background: transparent;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, .3);
+      border-radius: 50%;
+      font: 400 22px/1 "Onest", sans-serif;
+      cursor: pointer;
+      transition: background .15s, color .15s, border-color .15s;
+    }
+    .showreel-close:hover { background: var(--lime); color: var(--ink); border-color: var(--lime); }
+    body.showreel-open { overflow: hidden; }
+    @media (max-width: 720px) {
+      .showreel-modal { padding: 12px; }
+      .showreel-close { top: -44px; width: 36px; height: 36px; font-size: 20px; }
+    }
+    @media (max-width: 720px) {
+      .hero .h-text { left: 22px; max-width: 90%; }
+      .hero .h-corner { top: 18px; left: 18px; width: 22px; height: 22px; border-width: 2px; }
+    }
+
+    .tagline {
+      text-align: center;
+      margin: 48px auto 28px;
+      max-width: 760px;
+      position: relative;
+    }
+    .tagline .lead {
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--ink);
+      letter-spacing: -0.005em;
+    }
+    .tagline .sub {
+      font-size: 17px;
+      color: var(--ink-2);
+      margin-top: 18px;
+    }
+    .tagline .div {
+      display: inline-block;
+      width: 32px; height: 3px;
+      background: var(--lime);
+      border-radius: 2px;
+      margin: 18px 0 4px;
+    }
+
+    /* ===== cases grid — asymmetric 12-col layout (card styles in cards.css) ===== */
+    .cases-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 28px 24px;
+      margin: 28px 0 36px;
+    }
+    /* index-specific overrides: default size + spans + heights */
+    .cases-grid .case { grid-column: span 4; height: 320px; }
+    .cases-grid .case.sp-3 { grid-column: span 3; }
+    .cases-grid .case.sp-4 { grid-column: span 4; }
+    .cases-grid .case.sp-5 { grid-column: span 5; }
+    .cases-grid .case.sp-6 { grid-column: span 6; }
+    .cases-grid .case.sp-7 { grid-column: span 7; }
+    .cases-grid .case.sp-8 { grid-column: span 8; }
+    .cases-grid .case.h-s { height: 260px; }
+    .cases-grid .case.h-m { height: 320px; }
+    .cases-grid .case.h-l { height: 420px; }
+    @media (max-width: 880px) {
+      .cases-grid { grid-template-columns: repeat(6, 1fr); gap: 20px 16px; }
+      .cases-grid .case,
+      .cases-grid .case.sp-3, .cases-grid .case.sp-4, .cases-grid .case.sp-5,
+      .cases-grid .case.sp-6, .cases-grid .case.sp-7, .cases-grid .case.sp-8 {
+        grid-column: span 6; height: 260px;
+      }
+      .cases-grid .case.h-l { height: 320px; }
+    }
+
+    /* "посмотреть все" link below the grid */
+    .cases-more {
+      text-align: center;
+      margin: 8px 0 40px;
+    }
+    .cases-more-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 24px;
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      font: 500 13px/1 "Unbounded", "Onest", sans-serif;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+      transition: background .15s, color .15s, border-color .15s, transform .15s;
+    }
+    .cases-more-link:hover {
+      background: var(--lime);
+      border-color: var(--lime);
+      transform: translateY(-1px);
+    }
+
+    .cta {
+      margin-top: 80px;
+      border: 1.5px solid rgba(11, 11, 8, 0.14);
+      border-radius: 18px;
+      background: var(--bg-2);
+      padding: 36px 44px;
+      position: relative;
+    }
+    .cta .layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto auto;
+      column-gap: 48px;
+      row-gap: 28px;
+      align-items: start;
+    }
+    .cta-text { grid-column: 1; grid-row: 1; }
+    .cta .form { grid-column: 2; grid-row: 1; }
+    /* default cta layout: contacts as a full-width strip BELOW both columns */
+    .cta .meta {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      padding-top: 22px;
+      margin-top: 4px;
+      border-top: 1px solid rgba(11,11,8,0.12);
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 14px 56px;
+      align-items: baseline;
+    }
+    .cta .meta .row { gap: 14px; align-items: baseline; }
+    /* Variant B: contacts under the form (right column only) */
+    body[data-cta-layout="under-form"] .cta-text { grid-column: 1; grid-row: 1 / span 2; }
+    body[data-cta-layout="under-form"] .cta .form { grid-column: 2; grid-row: 1; }
+    body[data-cta-layout="under-form"] .cta .meta {
+      grid-column: 2;
+      grid-row: 2;
+      flex-direction: column;
+      gap: 12px;
+    }
+    /* Variant C: contacts under the text (left column only) */
+    body[data-cta-layout="under-text"] .cta-text { grid-column: 1; grid-row: 1; }
+    body[data-cta-layout="under-text"] .cta .form { grid-column: 2; grid-row: 1 / span 2; }
+    body[data-cta-layout="under-text"] .cta .meta {
+      grid-column: 1;
+      grid-row: 2;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .cta h2 {
+      font-family: "Unbounded", "Onest", sans-serif;
+      font-size: 40px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 14px;
+      line-height: 1.0;
+    }
+    .cta .blurb { color: var(--ink-2); font-size: 16px; margin-bottom: 0; max-width: 480px; }
+    /* contacts: shared styling across all 3 layout variants */
+    .cta .meta .k {
+      color: var(--muted);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      width: auto;
+      flex-shrink: 0;
+    }
+    .cta .meta .v,
+    .cta .meta a {
+      font: 500 18px/1.2 "Onest", ui-sans-serif, sans-serif;
+      letter-spacing: -0.005em;
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 0;
+    }
+    .cta .meta a:hover { color: var(--lime-2, #aabd24); }
+    /* compact variants (under-form / under-text) get a smaller meta type */
+    body[data-cta-layout="under-form"] .cta .meta .v,
+    body[data-cta-layout="under-form"] .cta .meta a,
+    body[data-cta-layout="under-text"] .cta .meta .v,
+    body[data-cta-layout="under-text"] .cta .meta a { font-size: 16px; }
+    body[data-cta-layout="under-form"] .cta .meta,
+    body[data-cta-layout="under-text"] .cta .meta {
+      padding-top: 18px;
+      margin-top: 4px;
+      border-top: 1px solid rgba(11, 11, 8, .12);
+    }
+    @media (max-width: 720px) {
+      .cta .layout { grid-template-columns: 1fr !important; }
+      .cta-text, .cta .form, .cta .meta {
+        grid-column: 1 !important;
+        grid-row: auto !important;
+      }
+      .cta .meta { flex-direction: column !important; gap: 14px !important; border-top: 1px solid rgba(11,11,8,0.12); padding-top: 18px; }
+      .cta .meta .v, .cta .meta a { font-size: 18px; }
+    }
+    .cta-corner {
+      position: absolute;
+      top: 20px; left: 20px;
+      width: 36px; height: 36px;
+      border-top: 2px solid var(--lime);
+      border-left: 2px solid var(--lime);
+    }
+    .form { display: flex; flex-direction: column; gap: 14px; }
+    .form .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form .field { display: flex; flex-direction: column; gap: 6px; }
+    .form label {
+      font: 11px/1 "JetBrains Mono", monospace;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .form input, .form textarea {
+      appearance: none;
+      background: #fff;
+      border: 1px solid rgba(11,11,8,0.18);
+      border-radius: 10px;
+      padding: 14px 14px;
+      font: 15px/1.4 "Onest", sans-serif;
+      color: var(--ink);
+      outline: none;
+      transition: border-color .15s ease;
+    }
+    .form input:focus, .form textarea:focus { border-color: var(--lime-2); }
+    .form textarea { resize: vertical; min-height: 104px; }
+    .form .submit {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      margin-top: 6px;
+    }
+    .form .submit .btn { padding: 16px 22px; font-size: 15px; }
+    .form .btn-tg {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: transparent; color: var(--ink);
+      border: 1.5px solid var(--ink);
+      padding: 14px 20px;
+      font: 600 14px/1 "Onest", sans-serif;
+      border-radius: 12px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background .15s, color .15s, border-color .15s, transform .15s;
+    }
+    .form .btn-tg:hover { background: var(--ink); color: #fff; transform: translateY(-1px); }
+    .form .btn-tg svg { width: 16px; height: 16px; flex-shrink: 0; }
+    @media (max-width: 880px) {
+      .cta { padding: 28px 22px; }
+      .cta .layout { grid-template-columns: 1fr; gap: 28px; }
+      .cta h2 { font-size: 32px; }
+      .form .row { grid-template-columns: 1fr; }
+    }
+
+    .foot {
+      margin-top: 28px;
+      padding: 22px 0 4px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      font-size: 12px;
+      font-family: "JetBrains Mono", monospace;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .foot-legal {
+      max-width: 340px;
+      font-family: "Onest", ui-sans-serif, sans-serif;
+      font-size: 10.5px;
+      letter-spacing: 0;
+      text-transform: none;
+      line-height: 1.4;
+      color: var(--muted);
+      text-align: right;
+    }
+    .foot .center { display: flex; gap: 6px; align-items: center; }
+    @media (max-width: 720px) {
+      .foot { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .foot-legal { text-align: left; max-width: 100%; }
+    }
+
+    html { scroll-behavior: smooth; }
+    /* Admin toggle: hide the «Работаем с» strip until brand logos arrive */
+    body[data-brands-hidden="1"] .brands { display: none; }
+  </style>
+  <link rel="stylesheet" href="/cards.css" />
+  <link rel="stylesheet" href="/edit-mode.css" />
+</head>
+<body>
+
+  <main class="shell">
+    <header class="header">
+      <a class="logo logo-text" href="/" aria-label="ADEPT"><span class="l-ad">AD</span><span class="l-ept">EPT</span></a>
+      <nav class="header-nav" aria-label="Главная навигация">
+        <a href="#showreel" data-section="showreel">ShowReel</a>
+        <a href="#cases" data-section="cases">Кейсы</a>
+        <a href="/portfolio" data-section="portfolio">Портфолио</a>
+        <a href="#contact" data-section="contact">Связаться</a>
+      
+      <button class="header-burger" aria-label="Меню" type="button">
+        <span></span><span></span><span></span>
+      </button>
+    </nav>
+    </header>
+
+    <!-- Кнопка лежит рядом с первым экраном, а не внутри: на телефоне он
+         всего ~190 px высотой (16:9 от ширины), и кнопка в его углу садилась
+         прямо на подзаголовок. Снаружи она может уйти под экран в обычный
+         поток, а на широких — остаться в углу: обёртка задаёт ту же систему
+         координат, что и сам экран. -->
+    <div class="hero-wrap">
+    <section class="hero" id="showreel">
+      <div class="pic" data-edit-img="hero" data-video-mode="background"></div>
+      <div class="scrim"></div>
+      <div class="h-corner"></div>
+      <div class="h-text">
+        <h1><span data-edit="hero.line1">AI + CG</span><br/><span data-edit="hero.line2">для брендов</span></h1>
+        <p class="h-sub" data-edit="hero.sub">Ускоряем классический продакшн и оптимизируем бюджеты брендов до 40% за счет AI-пайплайнов.</p>
+      </div>
+      <div class="edt-img-ctl">
+        <button data-img-action="replace" data-img-target="hero">Картинка</button>
+        <button data-img-action="vimeo" data-img-target="hero">Vimeo</button>
+        <button data-img-action="reset" data-img-target="hero" class="ghost">Сбросить</button>
+      </div>
+    </section>
+      <button class="showreel-cta" type="button" id="open-showreel">
+        <span class="play" aria-hidden="true">
+          <svg viewBox="0 0 10 12" fill="currentColor"><path d="M1 1l8 5-8 5z"/></svg>
+        </span>
+        <span class="showreel-label"><span data-edit="hero.cta">Смотреть Шоурил</span><span class="showreel-year" data-edit="hero.cta_year"> 2026</span></span>
+      </button>
+    </div>
+
+    <section class="tagline">
+      <div class="lead" data-edit="tagline.lead">Студия визуального AI-продакшна.</div>
+      <div class="div"></div>
+      <div class="sub" data-edit="tagline.sub">Синтезируем классический CGI и технологии искусственного интеллекта.</div>
+    </section>
+
+    <section class="cases-grid" id="cases" data-list></section>
+
+    <div class="cases-more">
+      <a class="cases-more-link" href="/portfolio">
+        Посмотреть все проекты
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true">
+          <path d="M5 19 L19 5 M9 5 H19 V15" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/>
+        </svg>
+      </a>
+    </div>
+
+    <section class="brands" aria-label="Бренды-клиенты">
+      <span class="label">Работаем с</span>
+      <div class="list" id="brands-list"></div>
+    </section>
+
+    <section class="cta" id="contact">
+      <div class="cta-corner"></div>
+      <div class="layout">
+        <div class="cta-text">
+          <span class="eyebrow" data-edit="cta.eyebrow">Обсудить проект</span>
+          <h2><span data-edit="cta.h2_line1">Бриф, дедлайн, референсы —</span><br/><span data-edit="cta.h2_line2">дальше уже наша работа.</span></h2>
+          <p class="blurb" data-edit="cta.blurb">AI-видео, key visuals, экранный контент, статика, инсталляции. Отвечаем в течение рабочего дня. Берём в работу проекты с чётким брифом и сроком от 2 дней.</p>
+        </div>
+
+        <form class="form" id="contact-form">
+          <div class="row">
+            <div class="field">
+              <label for="f-name" data-edit="cta.form.label_name">Имя / Бренд</label>
+              <input id="f-name" type="text" placeholder="" />
+            </div>
+            <div class="field">
+              <label for="f-contact" data-edit="cta.form.label_contact">Telegram / E-mail</label>
+              <input id="f-contact" type="text" placeholder="@username или mail@" />
+            </div>
+          </div>
+          <div class="submit">
+            <button class="btn" type="submit">
+              <span id="form-btn-text">Отправить</span>
+              <span class="arr">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+                  <path d="M5 19 L19 5 M9 5 H19 V15" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/>
+                </svg>
+              </span>
+            </button>
+            <a class="btn-tg" href="https://t.me/leimanleo" data-edit-href="cta.form.tg_url" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              </svg>
+              <span data-edit="cta.form.tg_btn">Быстрый бриф в Telegram</span>
+            </a>
+            <span class="hint" id="form-hint" hidden></span>
+          </div>
+        </form>
+        <div class="meta">
+          <div class="row"><span class="k" data-edit="cta.meta.tg_k">Telegram</span><span class="v"><a href="https://t.me/aiadepts" data-edit="cta.meta.tg_v">@aiadepts</a></span></div>
+          <div class="row"><span class="k" data-edit="cta.meta.email_k">E-mail</span><span class="v"><a href="mailto:hi@adept.studio" data-edit="cta.meta.email_v">hi@adept.studio</a></span></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span>© ADEPT · 2026</span>
+      <div class="center">
+        <span>AI PRODUCTION STUDIO</span>
+        <span class="dot-sep"></span>
+        <span>Visual</span>
+        <span class="dot-sep"></span>
+        <span>Video</span>
+        <span class="dot-sep"></span>
+        <span>Systems</span>
+      </div>
+      <span class="foot-legal" data-edit="footer.legal">Полная юридическая чистота AI-контента. Передача исключительных авторских прав по B2B-договорам.</span>
+    </footer>
+  </main>
+
+  <!-- Showreel lightbox — appended to body so it can sit above everything -->
+  <div class="showreel-modal" id="showreel-modal" hidden role="dialog" aria-modal="true" aria-label="Шоурил 2026">
+    <div class="showreel-backdrop" data-showreel-close></div>
+    <div class="showreel-frame">
+      <button class="showreel-close" type="button" data-showreel-close aria-label="Закрыть">×</button>
+      <div class="showreel-video">
+        <!-- Свой файл главнее Vimeo: hero.video в content.json. Vimeo
+             оставлен запасным путём, чтобы старые кейсы не сломались. -->
+        <video id="showreel-player" playsinline controls preload="none" hidden></video>
+        <iframe src="" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+
+  <div class="edit-bar" role="toolbar" aria-label="Режим редактирования">
+    <span class="dot"></span>
+    <span class="lbl">Режим редактирования</span>
+    <span class="hint">Клик по тексту или картинке • <kbd>ESC</kbd> или <kbd>⌘B</kbd> выйти</span>
+    <span class="edit-font-picker">
+      <span class="label">Шрифт нав:</span>
+      <button data-font="unbounded-caps" title="Unbounded · капс" style="font-family:'Unbounded',sans-serif;text-transform:uppercase">A</button>
+      <button data-font="onest-caps" title="Onest · капс" style="font-family:'Onest',sans-serif;text-transform:uppercase">B</button>
+      <button data-font="onest-mixed" title="Onest · смешанный" style="font-family:'Onest',sans-serif">Aa</button>
+    </span>
+    <span class="edit-brand-picker">
+      <span class="label">Бренд-тег:</span>
+      <button data-brand="tag-lime"   title="A · лайм-eyebrow (по-умолч.)">A</button>
+      <button data-brand="pill"       title="B · белая пилюля сверху-справа">B</button>
+      <button data-brand="stamp-dark" title="C · чёрный штамп сверху-слева">C</button>
+      <button data-brand="outline"    title="D · контурная рамка снизу-справа">D</button>
+      <button data-brand="stamp-lime" title="E · лайм-штамп сверху-слева">E</button>
+    </span>
+    <span class="edit-cta-picker">
+      <span class="label">Hover-кнопка:</span>
+      <button data-cta="center"       title="A · в центре, чёрная → лайм (по-умолч.)">A</button>
+      <button data-cta="cover"        title="B · затемнение + надпись в центре">B</button>
+      <button data-cta="top-right"    title="C · белая пилюля сверху-справа">C</button>
+      <button data-cta="bottom-right" title="D · моно-тег снизу-справа">D</button>
+      <button data-cta="arrow"        title="E · только стрелка в круге">E</button>
+    </span>
+    <span class="edit-scrim-picker">
+      <span class="label">Маска hero:</span>
+      <input type="range" data-scrim="hero" min="0" max="100" />
+      <span class="val" data-scrim-val="hero">45</span>
+    </span>
+    <span class="edit-scrim-picker">
+      <span class="label">Маска кейсов:</span>
+      <input type="range" data-scrim="cases" min="0" max="100" />
+      <span class="val" data-scrim-val="cases">78</span>
+    </span>
+    <span class="edit-logo-picker">
+      <span class="label">Лого:</span>
+      <button data-logo="lime-text"  title="A · лайм Unbounded">A</button>
+      <button data-logo="ink-bold"   title="B · ink жирный">B</button>
+      <button data-logo="ink-text"   title="C · ink тонкий">C</button>
+      <button data-logo="stamp-lime" title="D · лайм-штамп">D</button>
+      <button data-logo="stamp-ink"  title="E · чёрный штамп">E</button>
+      <button data-logo="mono"       title="F · моноширинный">F</button>
+      <button data-logo="wide"       title="G · широкий трекинг">G</button>
+      <button data-logo="dot"        title="H · с лайм-точкой">H</button>
+      <button data-logo="brackets"   title="I · [ ADEPT ]">I</button>
+      <button data-logo="split"      title="J · AD лайм / EPT ink">J</button>
+    </span>
+    <span class="spacer"></span>
+    <span class="hint" id="edit-saving" style="display:none">сохраняю…</span>
+    <button class="ghost" id="edit-reset">Сбросить всё</button>
+    <button class="primary" id="edit-done">Готово</button>
+  </div>
+
+<script>
+// ============================================================
+//  ADEPT — main page (vanilla JS)
+// ============================================================
+
+const BRANDS = [
+  "SBER", "VK", "ГИГАЧАТ", "ВТБ", "РОСАТОМ",
+  "СБЕРЗВУК", "ТУТУ", "МИРАТОРГ", "ДИКСИ", "BANK USA",
+];
+
+// All cases — keyed by id. `eyebrow` is the small lime tag above the title.
+// `brand` is the short brand name used by the 4 alternative tag variants.
+const CASES = {
+  dragon:     { eyebrow: "AI-ВИДЕО · 10 НЕД.",         title: "Филиппины — история дракона",  brand: "Манила",        hueShift: 80,  img: "" },
+  vk:         { eyebrow: "VHS · VK NEW YEAR",          title: "VK — новогодние ролики",         brand: "VK",            hueShift: 200, img: "" },
+  sberzvuk:   { eyebrow: "KEY VISUAL · СБЕРЗВУК",      title: "СберЗвук — рекламный AI-ролик",  brand: "СберЗвук",      hueShift: 0,   img: "" },
+  tutu:       { eyebrow: "PRODUCT HERO · ТУТУ",        title: "ТуТу — рекламный ролик",         brand: "ТуТу",          hueShift: -20, img: "" },
+  garret:     { eyebrow: "AI-ВИДЕО · 2 ДНЯ",           title: "Garret — рекламный ролик",       brand: "Балтика",       hueShift: 40,  img: "" },
+  diksi:      { eyebrow: "STATIC · ДИКСИ",             title: "Дикси — кампания",               brand: "Дикси",         hueShift: 110, img: "" },
+  rosatom:    { eyebrow: "EVENT VISUAL · РОСАТОМ",     title: "Радуга × РосАтом — экраны",      brand: "РосАтом",       hueShift: 60,  img: "" },
+  bankusa:    { eyebrow: "CG + AI · BANK USA",         title: "Bank USA — 15-сек ролик",        brand: "Bank USA",      hueShift: 30,  img: "" },
+  gigachat:   { eyebrow: "DIGITAL ASSETS · ГИГАЧАТ",   title: "ГигаЧат — серия креативов",      brand: "ГигаЧат",       hueShift: 90,  img: "" },
+  sberkosmos: { eyebrow: "TENDER · СБЕР КОСМОС",       title: "Сбер Космос — тендер",           brand: "Сбер Космос",   hueShift: 250, img: "" },
+  spa:        { eyebrow: "STATIC + 3D · СПА",          title: "Интерактивный СПА · 20 м",       brand: "Частный",       hueShift: 180, img: "" },
+  kurs:       { eyebrow: "EDUCATION · 150 ВЫПУСКНИКОВ",title: "Курс по AI для нейрокреаторов",  brand: "ЦЕХ",           hueShift: -30, img: "" },
+  music:      { eyebrow: "ПРОДАКШН · MUSIC VIDEO",     title: "Music video — формат студии",    brand: "Music",         hueShift: 150, img: "" },
+  asmr:       { eyebrow: "ПРОДАКШН · ASMR",            title: "ASMR",                           brand: "ASMR",          hueShift: 20,  img: "" },
+  fashion:    { eyebrow: "ПРОДАКШН · FASHION",         title: "Fashion",                        brand: "Fashion",       hueShift: -10, img: "" },
+  avatars:    { eyebrow: "ПРОДАКШН · AVATARS",         title: "Avatars",                        brand: "Avatars",       hueShift: 320, img: "" },
+  miratorg:   { eyebrow: "AI-VIDEO · МИРАТОРГ",        title: "Мираторг — тендер-ролик",        brand: "Мираторг",      hueShift: 90,  img: "" },
+  vtb:        { eyebrow: "TENDER · ВТБ",               title: "ВТБ — тендерный ролик",          brand: "ВТБ",           hueShift: 220, img: "" },
+  tbankkhl:   { eyebrow: "AI + VFX · Т-БАНК × КХЛ",         title: "Т-Банк × КХЛ — спот",            brand: "Т-Банк",        hueShift: 0,   img: "/uploads/tbank-khl-poster.jpg" },
+};
+
+// Static asymmetric grid: 12-col template, each entry is [id, "sp-N h-X"].
+// Pattern: 2 / 3 / 2 / 3 / 2 / 3 / 2 — 17 cases total. Widths and heights
+// rotate so nothing repeats verbatim, giving the page rhythm without chaos.
+// Default case order. Can be overridden by content.ui.order (set via
+// admin drag-and-drop). Size classes for the visible first 7 are
+// applied by position via SIZE_PATTERN below, so reordering doesn't
+// break the 2+3+2 row rhythm.
+const DEFAULT_ORDER = [
+  "dragon", "vk", "sberzvuk", "tutu", "garret", "diksi", "rosatom",
+  "bankusa", "gigachat", "sberkosmos", "spa", "kurs", "music",
+  "asmr", "fashion", "avatars", "miratorg", "vtb", "tbankkhl"
+];
+const SIZE_PATTERN = [
+  "sp-7 h-l",  // 0 — row 1 wide
+  "sp-5 h-l",  // 1
+  "sp-4 h-m",  // 2 — row 2 trio
+  "sp-4 h-m",  // 3
+  "sp-4 h-m",  // 4
+  "sp-5 h-l",  // 5 — row 3 pair mirrored
+  "sp-7 h-l",  // 6
+];
+
+// Merge hardcoded CASES with content.customCases (built via the in-page
+// case constructor — Cmd+B → «+ Кейс») AND the per-case overrides at
+// content.cases.<id> so we can compute a `thumb` URL right at render
+// time — eliminates the «one card stays black» race when applyOverrides
+// loses to the Vimeo SDK on a specific card.
+function getAllCases() {
+  // SSR inlines content into window.__ADEPT_CONTENT__ so this works on the
+  // very first sync call — before edit-mode.js fetches /api/content.
+  const c = (window.AdeptEdit && window.AdeptEdit.content && window.AdeptEdit.content()) || window.__ADEPT_CONTENT__ || {};
+  const custom = c.customCases || {};
+  const overrides = c.cases || {};
+  const out = Object.assign({}, CASES);
+  for (const id of Object.keys(custom)) {
+    const cc = custom[id] || {};
+    out[id] = Object.assign({}, out[id] || {}, {
+      eyebrow: cc.eyebrow != null ? cc.eyebrow : (out[id] && out[id].eyebrow) || "",
+      title:   cc.title   != null ? cc.title   : (out[id] && out[id].title)   || "",
+      brand:   cc.brand   != null ? cc.brand   : (out[id] && out[id].brand)   || "",
+      hueShift: typeof cc.hueShift === "number" ? cc.hueShift : ((out[id] && out[id].hueShift) || 0),
+      img:     cc.img     != null ? cc.img     : (out[id] && out[id].img)     || "",
+    });
+  }
+  for (const id of Object.keys(out)) {
+    const ov = overrides[id] || {};
+    if (typeof ov.brand === "string") out[id].brand = ov.brand;
+    if (typeof ov.title === "string") out[id].title = ov.title;
+    if (typeof ov.eyebrow === "string") out[id].eyebrow = ov.eyebrow;
+    if (typeof ov.img === "string" && ov.img) out[id].img = ov.img;
+    const vt = ov.vimeo && ov.vimeo.thumb;
+    out[id].thumb = out[id].img || (typeof vt === "string" ? vt : "") || "";
+  }
+  return out;
+}
+
+function getOrder() {
+  const all = getAllCases();
+  const allIds = Object.keys(all);
+  const customExtras = allIds.filter(id => !DEFAULT_ORDER.includes(id));
+  const fullDefault = [...DEFAULT_ORDER, ...customExtras];
+  const c = (window.AdeptEdit && window.AdeptEdit.content && window.AdeptEdit.content()) || window.__ADEPT_CONTENT__ || {};
+  const saved = c.ui && c.ui.order;
+  if (Array.isArray(saved) && saved.length) {
+    const valid = saved.filter(id => all[id]);
+    const missing = fullDefault.filter(id => !valid.includes(id));
+    return [...valid, ...missing];
+  }
+  return fullDefault;
+}
+window.adeptGetOrder = getOrder;
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const renderRich = (s) => escapeHtml(s).replace(/&lt;(\/?)(b|i|u|strong|em)&gt;/gi, "<$1$2>");
+
+// ---- brands strip ----
+(function renderBrands() {
+  $("#brands-list").innerHTML = BRANDS.map(b => `<span>${escapeHtml(b)}</span>`).join("");
+})();
+
+// ---- cases (asymmetric static grid, first 7 from current order) ----
+function renderCases() {
+  const root = $("#cases");
+  const order = getOrder();
+  const all = getAllCases();
+  const _c = (window.AdeptEdit && window.AdeptEdit.content && window.AdeptEdit.content()) || window.__ADEPT_CONTENT__ || {};
+  const hidden = new Set((_c.ui && _c.ui.hiddenCases) || []);
+  const isEdit = document.body.classList.contains("edit-mode");
+  // In edit-mode keep hidden cases in the slice so the admin can flip them back.
+  // In view mode they're filtered out so the public sees 7 visible cards.
+  const list = isEdit ? order : order.filter(id => !hidden.has(id));
+  root.innerHTML = list.slice(0, 7).map((id, i) => {
+    const c = all[id]; if (!c) return "";
+    const cls = SIZE_PATTERN[i] || "sp-4 h-m";
+    const isHidden = hidden.has(id);
+    const poster = c.thumb || c.img || "";
+    const picStyle = poster
+      ? ` style="background-image: url('${poster}'); background-size: cover; background-position: center; filter: saturate(0.55) contrast(1.05) hue-rotate(${c.hueShift}deg);"`
+      : "";
+    // Check if this case has a vimeo — render play button if so
+    const _cc = (window.AdeptEdit && window.AdeptEdit.content && window.AdeptEdit.content()) || window.__ADEPT_CONTENT__ || {};
+    const hasVimeo = _cc.cases && _cc.cases[id] && _cc.cases[id].vimeo && _cc.cases[id].vimeo.id;
+    return `
+      <a class="case ${cls}${isHidden ? ' case--hidden' : ''}" href="case.html#${id}" data-id="${id}" draggable="false">
+        <div class="pic" data-edit-img="cases.${id}"${picStyle}></div>
+        <div class="scrim"></div>
+        <div class="case-cta">
+          <span>смотреть</span>
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true">
+            <path d="M5 19 L19 5 M9 5 H19 V15" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/>
+          </svg>
+        </div>
+        ${hasVimeo ? `<button class="case-play" type="button" data-play-case="${id}" title="Смотреть видео"><svg viewBox="0 0 10 12" fill="currentColor"><path d="M1 1l8 5-8 5z"/></svg></button>` : ''}
+        <span class="case-brand" data-edit="cases.${id}.brand">${renderRich(c.brand)}</span>
+        <div class="label">
+          <span class="eyebrow" data-edit="cases.${id}.eyebrow">${renderRich(c.eyebrow)}</span>
+          <div class="title" data-edit="cases.${id}.title">${renderRich(c.title)}</div>
+        </div>
+        <div class="edt-img-ctl">
+          <button data-img-action="replace" data-img-target="cases.${id}">Картинка</button>
+          <button data-img-action="vimeo"   data-img-target="cases.${id}">Vimeo</button>
+          <button data-img-action="${isHidden ? 'show' : 'hide'}" data-img-target="cases.${id}" class="ghost">${isHidden ? 'Показать' : 'Скрыть'}</button>
+          <button data-img-action="reset"   data-img-target="cases.${id}" class="ghost">Сбросить</button>
+        </div>
+      </a>`;
+  }).join("");
+  if (window.AdeptEdit) window.AdeptEdit.apply();
+}
+window.adeptRenderCases = renderCases;
+renderCases();
+// Re-render once content.json arrives — custom cases live there.
+window.addEventListener("adept-content-loaded", renderCases);
+
+// ---- Showreel lightbox ----
+(function wireShowreel() {
+  const modal = document.getElementById("showreel-modal");
+  const openBtn = document.getElementById("open-showreel");
+  if (!modal || !openBtn) return;
+  const iframe = modal.querySelector("iframe");
+  const player = modal.querySelector("#showreel-player");
+  // Фоновая петля первого экрана. Пока открыт шоурил, её держим на паузе:
+  // иначе два файла тянут канал одновременно ровно тогда, когда полному
+  // качеству он нужен весь.
+  const heroBg = () => document.querySelector(".hero .pic video.adept-video");
+  function pauseHeroBg(on) {
+    const v = heroBg();
+    if (!v) return;
+    if (on) { try { v.pause(); } catch (e) {} }
+    else { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+  }
+  function open() {
+    const hero = (window.AdeptEdit && window.AdeptEdit.content && window.AdeptEdit.content().hero) || {};
+    // Свой файл главнее: стартует быстрее и не тащит чужие скрипты.
+    if (hero.video) {
+      iframe.hidden = true;
+      iframe.src = "";
+      player.hidden = false;
+      if (hero.videoPoster) player.poster = hero.videoPoster;
+      if (player.getAttribute("src") !== hero.video) player.src = hero.video;
+      modal.hidden = false;
+      document.body.classList.add("showreel-open");
+      pauseHeroBg(true);
+      const pr = player.play();
+      if (pr && pr.catch) pr.catch(() => {});
+      return;
+    }
+    const vimeo = hero.vimeo;
+    if (!vimeo || !vimeo.id) {
+      alert("Шоурил ещё не залит. Cmd+B → Vimeo на hero блоке.");
+      return;
+    }
+    player.hidden = true;
+    iframe.hidden = false;
+    const hash = vimeo.hash ? `h=${encodeURIComponent(vimeo.hash)}&` : "";
+    iframe.src = `https://player.vimeo.com/video/${vimeo.id}?${hash}autoplay=1&title=0&byline=0&portrait=0&dnt=1`;
+    modal.hidden = false;
+    document.body.classList.add("showreel-open");
+    pauseHeroBg(true);
+  }
+  function close() {
+    iframe.src = "";
+    // src у плеера не сбрасываем: иначе файл качается заново при каждом открытии
+    try { player.pause(); player.currentTime = 0; } catch (e) {}
+    modal.hidden = true;
+    document.body.classList.remove("showreel-open");
+    pauseHeroBg(false);
+  }
+  openBtn.addEventListener("click", open);
+  modal.addEventListener("click", (e) => {
+    if (e.target.closest("[data-showreel-close]")) close();
+  });
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !modal.hidden) close();
+  });
+})();
+
+// ---- form ----
+(function wireForm() {
+  const form = $("#contact-form");
+  const hint = $("#form-hint");
+  const btn = $("#form-btn-text");
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = $("#f-name").value.trim();
+    const contact = $("#f-contact").value.trim();
+    if (!name && !contact) return;
+    btn.textContent = "Отправлено";
+    if (hint) { hint.textContent = "Принято. Свяжемся в течение рабочего дня."; hint.hidden = false; }
+    setTimeout(() => {
+      btn.textContent = "Отправить";
+      if (hint) { hint.hidden = true; hint.textContent = ""; }
+    }, 4000);
+  });
+})();
+
+// ---- header-nav scroll-spy + ShowReel → scroll to top ----
+(function wireHeaderNav() {
+  const nav = document.querySelector(".header-nav");
+  if (!nav) return;
+  const links = Array.from(nav.querySelectorAll("a[data-section]"));
+  const ids = ["showreel", "cases", "contact"];
+  const sections = ids
+    .map(id => ({ id, el: document.getElementById(id) }))
+    .filter(s => s.el);
+  if (!sections.length) return;
+
+  const setActive = (id) => {
+    links.forEach(l => l.classList.toggle("active", l.dataset.section === id));
+  };
+  setActive("showreel");
+
+  // ShowReel always returns to the very top
+  const showreelLink = nav.querySelector('a[data-section="showreel"]');
+  if (showreelLink) {
+    showreelLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      history.replaceState(null, "", window.location.pathname);
+    });
+  }
+
+  let raf = 0;
+  const onScroll = () => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      const threshold = window.innerHeight * 0.32;
+      let active = sections[0].id;
+      for (const s of sections) {
+        if (s.el.getBoundingClientRect().top < threshold) active = s.id;
+      }
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80) {
+        active = "contact";
+      }
+      setActive(active);
+    });
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+})();
+
+// ============================================================
+//  EDIT MODE — ⌘B / Ctrl+B toggles inline editing.
+//  Persistence: edits POST to /api/content (server writes content.json
+//  in the project folder). Admin password "ADEPT" required.
+//  Shared logic for index.html / case.html / portfolio.html lives in
+//  /edit-mode.js, but we inline it here so each page is self-contained.
+// ============================================================
+</script>
+<script src="/edit-mode.js" defer></script>
+
+</body>
+</html>
